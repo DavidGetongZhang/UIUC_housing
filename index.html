@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Question 1: Highest median sale price by city</title>
+  <title>Website Project: College-Town Home Sales</title>
   <link rel="icon" href="data:,">
   <style>
     :root {
@@ -52,6 +52,56 @@
       border-radius: 0.5rem;
       box-shadow: 0 0.25rem 1rem rgb(18 53 91 / 8%);
     }
+    .chart-card {
+      margin-top: 1.5rem;
+      padding: 1.25rem;
+      background: white;
+      border: 1px solid #d8e0e8;
+      border-radius: 0.5rem;
+      box-shadow: 0 0.25rem 1rem rgb(18 53 91 / 8%);
+    }
+    .chart-card h2 {
+      margin: 0 0 0.25rem;
+      color: #12355b;
+      font-size: 1.1rem;
+    }
+    .chart-card p {
+      margin: 0 0 1rem;
+      color: #52606d;
+      font-size: 0.875rem;
+    }
+    .q1-chart {
+      display: grid;
+      gap: 0.65rem;
+    }
+    .bar-row {
+      display: grid;
+      grid-template-columns: minmax(8.5rem, 11rem) minmax(0, 1fr) 7.5rem;
+      align-items: center;
+      gap: 0.75rem;
+    }
+    .bar-label,
+    .bar-value {
+      font-size: 0.875rem;
+    }
+    .bar-value {
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+    .bar-track {
+      height: 1.35rem;
+      overflow: hidden;
+      background: #edf2f7;
+      border-radius: 0.25rem;
+    }
+    .bar-fill {
+      height: 100%;
+      background: #9db1c3;
+      border-radius: 0.25rem;
+    }
+    .bar-fill.highest {
+      background: #e07831;
+    }
     table {
       width: 100%;
       border-collapse: collapse;
@@ -75,6 +125,18 @@
     }
     tbody tr:last-child td { border-bottom: 0; }
     td:last-child, th:last-child { text-align: right; }
+    @media (max-width: 560px) {
+      main {
+        padding: 2rem 0.75rem;
+      }
+      .bar-row {
+        grid-template-columns: minmax(7rem, 8.5rem) minmax(0, 1fr);
+      }
+      .bar-value {
+        grid-column: 2;
+        text-align: left;
+      }
+    }
     .status {
       color: #52606d;
       font-style: italic;
@@ -94,8 +156,8 @@
 </head>
 <body>
   <main>
-    <h1>Question 1</h1>
-    <p class="intro">Which city has the highest median sale price? Show the median sale price of every city.</p>
+    <h1>Question 1: Which city has the highest median sale price? Show the median sale price of every city.</h1>
+    <p class="intro">The table and chart compare median sale prices across all 18 cities.</p>
     <p class="answer"><strong>Answer:</strong> <span id="answer-value">Calculating from the sales data…</span></p>
     <p class="note"><strong>Price rule:</strong> Include sales from $10,000 through $5,000,000, inclusive. Every median below is calculated from the CSV using this scope.</p>
 
@@ -115,6 +177,13 @@
         </tbody>
       </table>
     </div>
+    <section class="chart-card" aria-labelledby="q1-chart-title">
+      <h2 id="q1-chart-title">Median Sale Price by City</h2>
+      <p>Valid-price sales from $10,000 to $5,000,000, inclusive. Davis, CA is highlighted.</p>
+      <div class="q1-chart" id="q1-chart" role="img" aria-label="Bar chart of median sale price by city">
+        <p class="status">Loading chart…</p>
+      </div>
+    </section>
   </main>
 
   <footer>
@@ -125,6 +194,7 @@
     const results = document.querySelector("#results");
     const caption = document.querySelector("#table-caption");
     const answerValue = document.querySelector("#answer-value");
+    const q1Chart = document.querySelector("#q1-chart");
 
     function parseCsv(text) {
       const rows = [];
@@ -172,7 +242,8 @@
       return new Intl.NumberFormat("en-US", {
         style: "currency",
         currency: "USD",
-        maximumFractionDigits: 0
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
       }).format(value);
     }
 
@@ -216,6 +287,23 @@
         `;
         return row;
       }));
+      const maxMedian = Math.max(...cities.map((group) => group.median));
+      const chartRows = [...cities]
+        .sort((a, b) => b.median - a.median)
+        .map((group) => {
+          const row = document.createElement("div");
+          const isHighest = group.city === highest.city && group.state === highest.state;
+          row.className = "bar-row";
+          row.innerHTML = `
+            <span class="bar-label">${group.city}, ${group.state}</span>
+            <span class="bar-track" aria-hidden="true">
+              <span class="bar-fill${isHighest ? " highest" : ""}" style="display:block;width:${(group.median / maxMedian * 100).toFixed(2)}%"></span>
+            </span>
+            <span class="bar-value">${formatCurrency(group.median)}</span>
+          `;
+          return row;
+        });
+      q1Chart.replaceChildren(...chartRows);
       caption.textContent = `${cities.length} cities, calculated from the CSV in your browser.`;
     }
 
