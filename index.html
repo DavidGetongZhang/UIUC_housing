@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Median home sale prices by city</title>
+  <title>Question 1: Highest median sale price by city</title>
   <link rel="icon" href="data:,">
   <style>
     :root {
@@ -32,6 +32,12 @@
       max-width: 42rem;
       margin: 1rem 0 2rem;
       font-size: 1.1rem;
+    }
+    .answer {
+      margin: 0 0 1.5rem;
+      color: #12355b;
+      font-size: 1.25rem;
+      font-weight: 700;
     }
     .note {
       padding: 1rem 1.25rem;
@@ -88,9 +94,10 @@
 </head>
 <body>
   <main>
-    <h1>Median home sale price by city</h1>
-    <p class="intro">How much did homes typically sell for in each college town?</p>
-    <p class="note"><strong>Price rule:</strong> Sales under $10,000 are left out because the data description identifies them as impossible values. Every median below is calculated from the remaining sales in the CSV.</p>
+    <h1>Question 1</h1>
+    <p class="intro">Which city has the highest median sale price? Show the median sale price of every city.</p>
+    <p class="answer"><strong>Answer:</strong> <span id="answer-value">Calculating from the sales data…</span></p>
+    <p class="note"><strong>Price rule:</strong> Include sales from $10,000 through $5,000,000, inclusive. Every median below is calculated from the CSV using this scope.</p>
 
     <div class="table-wrap">
       <table>
@@ -117,6 +124,7 @@
   <script>
     const results = document.querySelector("#results");
     const caption = document.querySelector("#table-caption");
+    const answerValue = document.querySelector("#answer-value");
 
     function parseCsv(text) {
       const rows = [];
@@ -181,7 +189,7 @@
 
       rows.forEach((row) => {
         const price = Number(row[priceIndex]);
-        if (!row[cityIndex] || !row[stateIndex] || !Number.isFinite(price) || price < 10000) return;
+        if (!row[cityIndex] || !row[stateIndex] || !Number.isFinite(price) || price < 10000 || price > 5000000) return;
         const key = `${row[cityIndex]}|${row[stateIndex]}`;
         if (!byCity.has(key)) byCity.set(key, { city: row[cityIndex], state: row[stateIndex], prices: [] });
         byCity.get(key).prices.push(price);
@@ -190,9 +198,13 @@
       const cities = [...byCity.values()]
         .map((group) => ({
           ...group,
-          prices: group.prices.sort((a, b) => a - b)
+          prices: group.prices.sort((a, b) => a - b),
+          median: median(group.prices)
         }))
         .sort((a, b) => a.city.localeCompare(b.city));
+
+      const highest = cities.reduce((best, group) => group.median > best.median ? group : best, cities[0]);
+      answerValue.textContent = `${highest.city}, ${highest.state} — ${formatCurrency(highest.median)}`;
 
       results.replaceChildren(...cities.map((group) => {
         const row = document.createElement("tr");
@@ -200,7 +212,7 @@
           <td>${group.city}</td>
           <td>${group.state}</td>
           <td>${group.prices.length.toLocaleString("en-US")}</td>
-          <td>${formatCurrency(median(group.prices))}</td>
+          <td>${formatCurrency(group.median)}</td>
         `;
         return row;
       }));
