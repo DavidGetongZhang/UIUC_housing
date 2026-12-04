@@ -166,6 +166,105 @@
       text-align: right;
       font-variant-numeric: tabular-nums;
     }
+    .q3-chart {
+      display: grid;
+      gap: 0.6rem;
+    }
+    .q3-axis-labels {
+      display: grid;
+      grid-template-columns: minmax(8.5rem, 11rem) minmax(0, 1fr) 4rem;
+      gap: 0.75rem;
+      align-items: center;
+      color: #52606d;
+      font-size: 0.75rem;
+    }
+    .q3-axis-scale {
+      display: flex;
+      justify-content: space-between;
+      padding: 0 0.25rem;
+    }
+    .q3-rank-row {
+      display: grid;
+      grid-template-columns: minmax(8.5rem, 11rem) minmax(0, 1fr) 4rem;
+      gap: 0.75rem;
+      align-items: center;
+    }
+    .q3-rank-track {
+      position: relative;
+      height: 1.35rem;
+      background: #edf2f7;
+      border-radius: 0.25rem;
+    }
+    .q3-rank-track::before {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 50%;
+      width: 1px;
+      background: #52606d;
+      content: "";
+    }
+    .q3-rank-change {
+      position: absolute;
+      top: 0.2rem;
+      height: 0.95rem;
+      border-radius: 0.2rem;
+    }
+    .q3-rank-change.improved {
+      background: #2f6690;
+    }
+    .q3-rank-change.dropped {
+      background: #e07831;
+    }
+    .q3-rank-change.unchanged {
+      top: 0.45rem;
+      width: 0.45rem;
+      height: 0.45rem;
+      margin-left: -0.225rem;
+      background: #708090;
+      border-radius: 50%;
+    }
+    .q3-rank-value {
+      text-align: right;
+      font-size: 0.875rem;
+      font-variant-numeric: tabular-nums;
+    }
+    .q3-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem 1.25rem;
+      margin-top: 1rem;
+      color: #52606d;
+      font-size: 0.8rem;
+    }
+    .q3-legend span {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+    .q3-legend i {
+      width: 0.7rem;
+      height: 0.7rem;
+      border-radius: 0.15rem;
+    }
+    .q3-legend .improved { background: #2f6690; }
+    .q3-legend .dropped { background: #e07831; }
+    .q3-legend .unchanged { background: #708090; }
+    .q3-table-wrap {
+      margin-top: 1.5rem;
+      overflow-x: auto;
+      border: 1px solid #d8e0e8;
+      border-radius: 0.35rem;
+    }
+    .q3-table th,
+    .q3-table td {
+      padding: 0.65rem 0.8rem;
+    }
+    .q3-table td:not(:first-child),
+    .q3-table th:not(:first-child) {
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
     table {
       width: 100%;
       border-collapse: collapse;
@@ -212,6 +311,64 @@
       .q2-table td {
         padding: 0.55rem 0.45rem;
         font-size: 0.8rem;
+      }
+      .q3-axis-labels,
+      .q3-rank-row {
+        grid-template-columns: minmax(6.5rem, 8rem) minmax(0, 1fr) 3rem;
+        gap: 0.5rem;
+      }
+      .q3-axis-labels {
+        font-size: 0.65rem;
+      }
+      .q3-rank-row .bar-label,
+      .q3-rank-value {
+        font-size: 0.75rem;
+      }
+      .q3-table-wrap {
+        overflow: visible;
+        border: 0;
+      }
+      .q3-table,
+      .q3-table tbody {
+        display: block;
+      }
+      .q3-table thead {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip: rect(0, 0, 0, 0);
+        white-space: nowrap;
+        clip-path: inset(50%);
+      }
+      .q3-table tbody tr {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        margin-bottom: 0.5rem;
+        padding: 0.4rem;
+        background: white;
+        border: 1px solid #d8e0e8;
+        border-radius: 0.35rem;
+      }
+      .q3-table tbody td {
+        display: flex;
+        flex-direction: column;
+        gap: 0.15rem;
+        padding: 0.45rem;
+        border: 0;
+        text-align: left !important;
+        overflow-wrap: anywhere;
+      }
+      .q3-table tbody td:first-child {
+        grid-column: 1 / -1;
+        color: #12355b;
+        font-weight: 700;
+      }
+      .q3-table tbody td::before {
+        color: #52606d;
+        content: attr(data-label);
+        font-size: 0.68rem;
+        font-weight: 400;
       }
     }
     .status {
@@ -291,8 +448,33 @@
 
     <section class="question-section" aria-labelledby="q3-title">
       <h2 class="question-title" id="q3-title">Question 3: Rank the cities by mean sale price twice: once using all rows, and once using only sales with a sale_price from $10,000 to $5,000,000, inclusive. Which cities change rank, and by how many positions? Rank 1 is the highest mean.</h2>
-      <p class="answer"><strong>Answer:</strong> Pending analysis.</p>
-      <div class="chart-card"><h3>Plot</h3><div class="chart-placeholder">Chart will appear here.</div></div>
+      <p class="answer"><strong>Answer:</strong> <span id="q3-answer">Calculating city rankings…</span></p>
+      <section class="chart-card" aria-labelledby="q3-chart-title">
+        <h3 id="q3-chart-title">Change in Mean-Price Rank</h3>
+        <p>Rank change = valid-price rank − all-row rank. Lower rank numbers are better.</p>
+        <div class="q3-axis-labels" aria-hidden="true">
+          <span></span><span class="q3-axis-scale"><span>Improved</span><span>No change</span><span>Fell</span></span><span></span>
+        </div>
+        <div class="q3-chart" id="q3-chart" role="img" aria-label="Diverging bar chart of rank changes for all cities">
+          <p class="status">Loading chart…</p>
+        </div>
+        <div class="q3-legend" aria-label="Rank change legend">
+          <span><i class="improved"></i>Improved rank</span>
+          <span><i class="dropped"></i>Fell in rank</span>
+          <span><i class="unchanged"></i>No change</span>
+        </div>
+      </section>
+      <section class="chart-card" aria-labelledby="q3-table-title">
+        <h3 id="q3-table-title">Mean Sale Price and Rank by City</h3>
+        <div class="q3-table-wrap">
+          <table class="q3-table">
+            <thead>
+              <tr><th scope="col">City</th><th scope="col">All-row mean</th><th scope="col">All-row rank</th><th scope="col">Valid-price mean</th><th scope="col">Valid-price rank</th><th scope="col">Rank change</th></tr>
+            </thead>
+            <tbody id="q3-results"><tr><td class="status" colspan="6">Loading…</td></tr></tbody>
+          </table>
+        </div>
+      </section>
     </section>
 
     <section class="question-section" aria-labelledby="q4-title">
@@ -350,6 +532,9 @@
     const q2Answer = document.querySelector("#q2-answer");
     const q2Results = document.querySelector("#q2-results");
     const q2Chart = document.querySelector("#q2-chart");
+    const q3Answer = document.querySelector("#q3-answer");
+    const q3Results = document.querySelector("#q3-results");
+    const q3Chart = document.querySelector("#q3-chart");
 
     function parseCsv(text) {
       const rows = [];
@@ -391,6 +576,10 @@
       return values.length % 2 === 0
         ? (values[middle - 1] + values[middle]) / 2
         : values[middle];
+    }
+
+    function mean(values) {
+      return values.reduce((sum, value) => sum + value, 0) / values.length;
     }
 
     function formatCurrency(value) {
@@ -469,7 +658,7 @@
 
       const q2Cities = [...byCityAllRows.values()].map((group) => {
         const sortedPrices = group.prices.sort((a, b) => a - b);
-        const average = group.prices.reduce((sum, price) => sum + price, 0) / group.prices.length;
+        const average = mean(group.prices);
         const cityMedian = median(sortedPrices);
         return {
           ...group,
@@ -521,6 +710,91 @@
           row.append(label, track, value);
           return row;
         }));
+
+      const allRowRanks = [...q2Cities]
+        .map((group) => ({ ...group, key: `${group.city}|${group.state}` }))
+        .sort((a, b) => b.mean - a.mean || a.city.localeCompare(b.city))
+        .map((group, index) => ({ ...group, allRank: index + 1 }));
+      const validPriceRanks = [...byCity.values()]
+        .map((group) => ({
+          city: group.city,
+          state: group.state,
+          mean: mean(group.prices),
+          key: `${group.city}|${group.state}`
+        }))
+        .sort((a, b) => b.mean - a.mean || a.city.localeCompare(b.city))
+        .map((group, index) => ({ ...group, validRank: index + 1 }));
+      const validRankByCity = new Map(validPriceRanks.map((group) => [group.key, group]));
+      const q3Cities = allRowRanks.map((group) => {
+        const validGroup = validRankByCity.get(group.key);
+        if (!validGroup) throw new Error(`No valid-price sales found for ${group.city}, ${group.state}.`);
+        return {
+          ...group,
+          validMean: validGroup.mean,
+          validRank: validGroup.validRank,
+          rankChange: validGroup.validRank - group.allRank
+        };
+      });
+      const changedRanks = q3Cities.filter((group) => group.rankChange !== 0);
+      const rankChangeDescriptions = changedRanks.map((group) => {
+        const movement = Math.abs(group.rankChange);
+        const direction = group.rankChange > 0 ? "drops" : "rises";
+        const position = group.rankChange > 0 ? "down" : "up";
+        return `${group.city}, ${group.state} ${direction} from rank ${group.allRank} to rank ${group.validRank} (${position} ${movement} ${movement === 1 ? "position" : "positions"})`;
+      });
+      q3Answer.textContent = changedRanks.length
+        ? `${changedRanks.length} cities change rank: ${rankChangeDescriptions.join("; ")}. The other ${q3Cities.length - changedRanks.length} cities keep their ranks.`
+        : "No cities change rank between the two mean-price rankings.";
+
+      q3Results.replaceChildren(...q3Cities.map((group) => {
+        const row = document.createElement("tr");
+        const values = [
+          [`${group.city}, ${group.state}`, "City"],
+          [formatCurrency(group.mean), "All-row mean"],
+          [group.allRank.toString(), "All-row rank"],
+          [formatCurrency(group.validMean), "Valid-price mean"],
+          [group.validRank.toString(), "Valid-price rank"],
+          [`${group.rankChange > 0 ? "+" : ""}${group.rankChange}`, "Rank change"]
+        ];
+        values.forEach(([value, label]) => {
+          const cell = document.createElement("td");
+          cell.textContent = value;
+          cell.dataset.label = label;
+          row.append(cell);
+        });
+        return row;
+      }));
+
+      const maxRankChange = Math.max(1, ...q3Cities.map((group) => Math.abs(group.rankChange)));
+      const rankedForChart = [...q3Cities].sort((a, b) =>
+        Math.abs(b.rankChange) - Math.abs(a.rankChange) || a.allRank - b.allRank
+      );
+      q3Chart.replaceChildren(...rankedForChart.map((group) => {
+        const row = document.createElement("div");
+        row.className = "q3-rank-row";
+        const label = document.createElement("span");
+        label.className = "bar-label";
+        label.textContent = `${group.city}, ${group.state}`;
+        const track = document.createElement("span");
+        track.className = "q3-rank-track";
+        track.setAttribute("aria-hidden", "true");
+        const bar = document.createElement("span");
+        const barWidth = Math.abs(group.rankChange) / maxRankChange * 50;
+        if (group.rankChange === 0) {
+          bar.className = "q3-rank-change unchanged";
+          bar.style.left = "50%";
+        } else {
+          bar.className = `q3-rank-change${group.rankChange < 0 ? " improved" : " dropped"}`;
+          bar.style.width = `${barWidth}%`;
+          bar.style.left = `${group.rankChange < 0 ? 50 - barWidth : 50}%`;
+        }
+        track.append(bar);
+        const value = document.createElement("span");
+        value.className = "q3-rank-value";
+        value.textContent = `${group.rankChange > 0 ? "+" : ""}${group.rankChange}`;
+        row.append(label, track, value);
+        return row;
+      }));
     }
 
     renderResults().catch((error) => {
