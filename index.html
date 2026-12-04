@@ -329,6 +329,49 @@
       text-align: right;
       font-variant-numeric: tabular-nums;
     }
+    .q5-chart {
+      display: grid;
+      gap: 0.65rem;
+    }
+    .q5-bar-row {
+      display: grid;
+      grid-template-columns: minmax(12rem, 17rem) minmax(0, 1fr) 4rem;
+      align-items: center;
+      gap: 0.75rem;
+    }
+    .q5-track {
+      height: 1.4rem;
+      overflow: hidden;
+      background: #edf2f7;
+      border-radius: 0.25rem;
+    }
+    .q5-bar {
+      height: 100%;
+      background: #9db1c3;
+      border-radius: 0.25rem;
+    }
+    .q5-bar.slowest { background: #e07831; }
+    .q5-bar.fastest { background: #2f6690; }
+    .q5-value {
+      text-align: right;
+      font-size: 0.875rem;
+      font-variant-numeric: tabular-nums;
+    }
+    .q5-table-wrap {
+      margin-top: 1.5rem;
+      overflow-x: auto;
+      border: 1px solid #d8e0e8;
+      border-radius: 0.35rem;
+    }
+    .q5-table th,
+    .q5-table td {
+      padding: 0.65rem 0.8rem;
+    }
+    .q5-table td:not(:first-child),
+    .q5-table th:not(:first-child) {
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
     table {
       width: 100%;
       border-collapse: collapse;
@@ -386,6 +429,10 @@
         grid-template-columns: minmax(6.5rem, 8rem) minmax(0, 1fr) 3.5rem;
         gap: 0.5rem;
       }
+      .q5-bar-row {
+        grid-template-columns: minmax(6.5rem, 8rem) minmax(0, 1fr) 3rem;
+        gap: 0.5rem;
+      }
       .q3-axis-labels {
         font-size: 0.65rem;
       }
@@ -396,6 +443,10 @@
       .q3-rank-value,
       .q4-bar-row .bar-label,
       .q4-value {
+        font-size: 0.75rem;
+      }
+      .q5-bar-row .bar-label,
+      .q5-value {
         font-size: 0.75rem;
       }
       .q3-table-wrap {
@@ -485,6 +536,52 @@
         font-weight: 700;
       }
       .q4-table tbody td::before {
+        color: #52606d;
+        content: attr(data-label);
+        font-size: 0.68rem;
+        font-weight: 400;
+      }
+      .q5-table-wrap {
+        overflow: visible;
+        border: 0;
+      }
+      .q5-table,
+      .q5-table tbody {
+        display: block;
+      }
+      .q5-table thead {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip: rect(0, 0, 0, 0);
+        white-space: nowrap;
+        clip-path: inset(50%);
+      }
+      .q5-table tbody tr {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        margin-bottom: 0.5rem;
+        padding: 0.4rem;
+        background: white;
+        border: 1px solid #d8e0e8;
+        border-radius: 0.35rem;
+      }
+      .q5-table tbody td {
+        display: flex;
+        flex-direction: column;
+        gap: 0.15rem;
+        padding: 0.45rem;
+        border: 0;
+        text-align: left !important;
+        overflow-wrap: anywhere;
+      }
+      .q5-table tbody td:first-child {
+        grid-column: 1 / -1;
+        color: #12355b;
+        font-weight: 700;
+      }
+      .q5-table tbody td::before {
         color: #52606d;
         content: attr(data-label);
         font-size: 0.68rem;
@@ -625,8 +722,25 @@
 
     <section class="question-section" aria-labelledby="q5-title">
       <h2 class="question-title" id="q5-title">Question 5: For each campus area, what is the median days on market? Which campus area is the slowest (highest median), and which is the fastest (lowest median)?</h2>
-      <p class="answer"><strong>Answer:</strong> Pending analysis.</p>
-      <div class="chart-card"><h3>Plot</h3><div class="chart-placeholder">Chart will appear here.</div></div>
+      <p class="answer"><strong>Answer:</strong> <span id="q5-answer">Calculating days on market…</span></p>
+      <section class="chart-card" aria-labelledby="q5-chart-title">
+        <h3 id="q5-chart-title">Median Days on Market by Campus Area</h3>
+        <p>Days on market = contract date − list date. Only valid-price sales with both dates are included.</p>
+        <div class="q5-chart" id="q5-chart" role="img" aria-label="Bar chart of median days on market for every campus area">
+          <p class="status">Loading chart…</p>
+        </div>
+      </section>
+      <section class="chart-card" aria-labelledby="q5-table-title">
+        <h3 id="q5-table-title">Days on Market by Campus Area</h3>
+        <div class="q5-table-wrap">
+          <table class="q5-table">
+            <thead>
+              <tr><th scope="col">Campus area</th><th scope="col">Median days</th><th scope="col">Sales used</th></tr>
+            </thead>
+            <tbody id="q5-results"><tr><td class="status" colspan="3">Loading…</td></tr></tbody>
+          </table>
+        </div>
+      </section>
     </section>
 
     <section class="question-section" aria-labelledby="q6-title">
@@ -678,6 +792,9 @@
     const q4Answer = document.querySelector("#q4-answer");
     const q4Results = document.querySelector("#q4-results");
     const q4Chart = document.querySelector("#q4-chart");
+    const q5Answer = document.querySelector("#q5-answer");
+    const q5Results = document.querySelector("#q5-results");
+    const q5Chart = document.querySelector("#q5-chart");
 
     function parseCsv(text) {
       const rows = [];
@@ -745,9 +862,12 @@
       const priceIndex = headers.indexOf("sale_price");
       const universityIndex = headers.indexOf("university");
       const saleDateIndex = headers.indexOf("sale_date");
+      const listDateIndex = headers.indexOf("list_date");
+      const contractDateIndex = headers.indexOf("contract_date");
       const byCityAllRows = new Map();
       const byCity = new Map();
       const byCampusYear = new Map();
+      const byCampusDaysOnMarket = new Map();
 
       rows.forEach((row) => {
         const price = Number(row[priceIndex]);
@@ -760,6 +880,19 @@
         if (price < 10000 || price > 5000000) return;
         if (!byCity.has(key)) byCity.set(key, { city: row[cityIndex], state: row[stateIndex], prices: [] });
         byCity.get(key).prices.push(price);
+        const listDate = row[listDateIndex];
+        const contractDate = row[contractDateIndex];
+        if (row[universityIndex] && listDate && contractDate) {
+          const listTimestamp = Date.parse(listDate);
+          const contractTimestamp = Date.parse(contractDate);
+          if (!Number.isFinite(listTimestamp) || !Number.isFinite(contractTimestamp)) {
+            throw new Error(`Invalid list or contract date for ${row[universityIndex]}.`);
+          }
+          const daysOnMarket = (contractTimestamp - listTimestamp) / 86400000;
+          const campus = row[universityIndex];
+          if (!byCampusDaysOnMarket.has(campus)) byCampusDaysOnMarket.set(campus, []);
+          byCampusDaysOnMarket.get(campus).push(daysOnMarket);
+        }
         const saleYear = row[saleDateIndex]?.slice(0, 4);
         if (row[universityIndex] && (saleYear === "2024" || saleYear === "2025")) {
           const campus = row[universityIndex];
@@ -1012,6 +1145,62 @@
         const value = document.createElement("span");
         value.className = "q4-value";
         value.textContent = `${campus.change > 0 ? "+" : ""}${campus.change.toFixed(1)}%`;
+        row.append(label, track, value);
+        return row;
+      }));
+
+      const q5CampusDays = [...byCampusDaysOnMarket.entries()]
+        .map(([university, values]) => ({
+          university,
+          medianDays: median(values.sort((a, b) => a - b)),
+          sales: values.length
+        }))
+        .sort((a, b) => b.medianDays - a.medianDays || a.university.localeCompare(b.university));
+      const slowestDays = Math.max(...q5CampusDays.map((campus) => campus.medianDays));
+      const fastestDays = Math.min(...q5CampusDays.map((campus) => campus.medianDays));
+      const slowestCampuses = q5CampusDays.filter((campus) => campus.medianDays === slowestDays);
+      const fastestCampuses = q5CampusDays.filter((campus) => campus.medianDays === fastestDays);
+      const fastestNames = fastestCampuses.map((campus) => campus.university);
+      const fastestNameText = fastestNames.length > 1
+        ? `${fastestNames.slice(0, -1).join(", ")} and ${fastestNames[fastestNames.length - 1]}`
+        : fastestNames[0];
+      q5Answer.textContent = `Slowest: ${slowestCampuses.map((campus) => campus.university).join(", ")} at ${slowestDays.toFixed(1)} days. Fastest: ${fastestNameText} are tied at ${fastestDays.toFixed(1)} days.`;
+
+      q5Results.replaceChildren(...q5CampusDays.map((campus) => {
+        const row = document.createElement("tr");
+        const cells = [
+          [campus.university, "Campus area"],
+          [`${campus.medianDays.toFixed(1)} days`, "Median days"],
+          [campus.sales.toLocaleString("en-US"), "Sales used"]
+        ];
+        cells.forEach(([value, label]) => {
+          const cell = document.createElement("td");
+          cell.textContent = value;
+          cell.dataset.label = label;
+          row.append(cell);
+        });
+        return row;
+      }));
+
+      q5Chart.replaceChildren(...q5CampusDays.map((campus) => {
+        const row = document.createElement("div");
+        row.className = "q5-bar-row";
+        const label = document.createElement("span");
+        label.className = "bar-label";
+        label.textContent = campus.university;
+        const track = document.createElement("span");
+        track.className = "q5-track";
+        track.setAttribute("aria-hidden", "true");
+        const bar = document.createElement("span");
+        const isSlowest = campus.medianDays === slowestDays;
+        const isFastest = campus.medianDays === fastestDays;
+        bar.className = `q5-bar${isSlowest ? " slowest" : ""}${isFastest ? " fastest" : ""}`;
+        bar.style.display = "block";
+        bar.style.width = `${campus.medianDays / slowestDays * 100}%`;
+        track.append(bar);
+        const value = document.createElement("span");
+        value.className = "q5-value";
+        value.textContent = `${campus.medianDays.toFixed(1)}`;
         row.append(label, track, value);
         return row;
       }));
