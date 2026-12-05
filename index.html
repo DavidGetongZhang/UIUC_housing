@@ -493,6 +493,85 @@
       text-align: right;
       font-variant-numeric: tabular-nums;
     }
+    .q8-controls {
+      display: grid;
+      grid-template-columns: auto minmax(8rem, 11rem) auto minmax(8rem, 11rem);
+      align-items: center;
+      gap: 0.75rem;
+      margin: 1rem 0;
+      padding: 1rem;
+      background: white;
+      border: 1px solid #d8e0e8;
+      border-radius: 0.5rem;
+    }
+    .q8-controls label {
+      color: #12355b;
+      font-weight: 700;
+    }
+    .q8-controls input {
+      width: 100%;
+      min-height: 2.75rem;
+      box-sizing: border-box;
+      padding: 0.55rem 0.7rem;
+      color: #1f2937;
+      background: white;
+      border: 1px solid #b9c6d2;
+      border-radius: 0.35rem;
+      font: inherit;
+      font-variant-numeric: tabular-nums;
+    }
+    .q8-controls input:focus-visible {
+      outline: 3px solid rgb(47 102 144 / 35%);
+      outline-offset: 2px;
+      border-color: #2f6690;
+    }
+    .q8-hint {
+      grid-column: 1 / -1;
+      color: #52606d;
+      font-size: 0.85rem;
+    }
+    .q8-chart {
+      display: grid;
+      gap: 0.65rem;
+    }
+    .q8-bar-row {
+      display: grid;
+      grid-template-columns: minmax(12rem, 17rem) minmax(0, 1fr) 5rem;
+      align-items: center;
+      gap: 0.75rem;
+    }
+    .q8-track {
+      height: 1.4rem;
+      overflow: hidden;
+      background: #edf2f7;
+      border-radius: 0.25rem;
+    }
+    .q8-bar {
+      height: 100%;
+      background: #9db1c3;
+      border-radius: 0.25rem;
+    }
+    .q8-bar.shortest { background: #e07831; }
+    .q8-value {
+      text-align: right;
+      font-size: 0.875rem;
+      font-variant-numeric: tabular-nums;
+    }
+    .q8-table-wrap {
+      margin-top: 1.5rem;
+      overflow-x: auto;
+      border: 1px solid #d8e0e8;
+      border-radius: 0.35rem;
+    }
+    .q8-table th,
+    .q8-table td {
+      padding: 0.65rem 0.8rem;
+    }
+    .q8-table td:not(:first-child),
+    .q8-table th:not(:first-child) {
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
     table {
       width: 100%;
       border-collapse: collapse;
@@ -563,6 +642,15 @@
         align-items: start;
         gap: 0.4rem;
       }
+      .q8-controls {
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+        align-items: start;
+        gap: 0.4rem 0.65rem;
+      }
+      .q8-bar-row {
+        grid-template-columns: minmax(6.5rem, 8rem) minmax(0, 1fr) 4rem;
+        gap: 0.5rem;
+      }
       .q7-bar-row {
         grid-template-columns: minmax(6.5rem, 8rem) minmax(0, 1fr) 6.5rem;
         gap: 0.5rem;
@@ -589,6 +677,10 @@
       }
       .q7-bar-row .bar-label,
       .q7-value {
+        font-size: 0.75rem;
+      }
+      .q8-bar-row .bar-label,
+      .q8-value {
         font-size: 0.75rem;
       }
       .q3-table-wrap {
@@ -821,6 +913,52 @@
         font-size: 0.68rem;
         font-weight: 400;
       }
+      .q8-table-wrap {
+        overflow: visible;
+        border: 0;
+      }
+      .q8-table,
+      .q8-table tbody {
+        display: block;
+      }
+      .q8-table thead {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip: rect(0, 0, 0, 0);
+        white-space: nowrap;
+        clip-path: inset(50%);
+      }
+      .q8-table tbody tr {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        margin-bottom: 0.5rem;
+        padding: 0.4rem;
+        background: white;
+        border: 1px solid #d8e0e8;
+        border-radius: 0.35rem;
+      }
+      .q8-table tbody td {
+        display: flex;
+        flex-direction: column;
+        gap: 0.15rem;
+        padding: 0.45rem;
+        border: 0;
+        text-align: left !important;
+        overflow-wrap: anywhere;
+      }
+      .q8-table tbody td:first-child {
+        grid-column: 1 / -1;
+        color: #12355b;
+        font-weight: 700;
+      }
+      .q8-table tbody td::before {
+        color: #52606d;
+        content: attr(data-label);
+        font-size: 0.68rem;
+        font-weight: 400;
+      }
     }
     .status {
       color: #52606d;
@@ -1030,8 +1168,32 @@
 
     <section class="question-section" aria-labelledby="q8-title">
       <h2 class="question-title" id="q8-title">Question 8: For a selected price range, which city has the shortest median days on market? Show every city's median days on market and the number of sales used.</h2>
-      <p class="answer"><strong>Answer:</strong> Pending analysis.</p>
-      <div class="chart-card"><h3>Plot</h3><div class="chart-placeholder">Chart will appear here.</div></div>
+      <div class="q8-controls">
+        <label for="q8-min-price">Minimum price</label>
+        <input id="q8-min-price" type="number" min="0" step="any" value="10000" inputmode="decimal" aria-describedby="q8-hint">
+        <label for="q8-max-price">Maximum price</label>
+        <input id="q8-max-price" type="number" min="0" step="any" value="5000000" inputmode="decimal" aria-describedby="q8-hint">
+        <span class="q8-hint" id="q8-hint">Both bounds are inclusive. Results always stay within the valid-price scope of $10,000–$5,000,000.</span>
+      </div>
+      <p class="answer"><strong>Answer:</strong> <span id="q8-answer">Calculating city days on market…</span></p>
+      <section class="chart-card" aria-labelledby="q8-chart-title">
+        <h3 id="q8-chart-title">Median Days on Market by City</h3>
+        <p id="q8-chart-subtitle">Sales within the selected inclusive price range and with both list and contract dates.</p>
+        <div class="q8-chart" id="q8-chart" role="img" aria-label="Bar chart of median days on market for each city in the selected price range">
+          <p class="status">Loading chart…</p>
+        </div>
+      </section>
+      <section class="chart-card" aria-labelledby="q8-table-title">
+        <h3 id="q8-table-title">Median Days on Market by City</h3>
+        <div class="q8-table-wrap">
+          <table class="q8-table">
+            <thead>
+              <tr><th scope="col">City</th><th scope="col">Sales used</th><th scope="col">Median days on market</th></tr>
+            </thead>
+            <tbody id="q8-results"><tr><td class="status" colspan="3">Loading…</td></tr></tbody>
+          </table>
+        </div>
+      </section>
     </section>
 
     <section class="question-section" aria-labelledby="q9-title">
@@ -1076,6 +1238,12 @@
     const q7ChartSubtitle = document.querySelector("#q7-chart-subtitle");
     const q7Chart = document.querySelector("#q7-chart");
     const q7Results = document.querySelector("#q7-results");
+    const q8MinimumPrice = document.querySelector("#q8-min-price");
+    const q8MaximumPrice = document.querySelector("#q8-max-price");
+    const q8Answer = document.querySelector("#q8-answer");
+    const q8ChartSubtitle = document.querySelector("#q8-chart-subtitle");
+    const q8Chart = document.querySelector("#q8-chart");
+    const q8Results = document.querySelector("#q8-results");
 
     function parseCsv(text) {
       const rows = [];
@@ -1150,6 +1318,7 @@
       const byCityAllRows = new Map();
       const byCity = new Map();
       const byCityBedrooms = new Map();
+      const byCityDaysOnMarketByPrice = new Map();
       const byCampusYear = new Map();
       const byCampusDaysOnMarket = new Map();
       const byCampusTaxBurden = new Map();
@@ -1198,6 +1367,8 @@
             throw new Error(`Invalid list or contract date for ${row[universityIndex]}.`);
           }
           const daysOnMarket = (contractTimestamp - listTimestamp) / 86400000;
+          if (!byCityDaysOnMarketByPrice.has(key)) byCityDaysOnMarketByPrice.set(key, []);
+          byCityDaysOnMarketByPrice.get(key).push({ price, daysOnMarket });
           const campus = row[universityIndex];
           if (!byCampusDaysOnMarket.has(campus)) byCampusDaysOnMarket.set(campus, []);
           byCampusDaysOnMarket.get(campus).push(daysOnMarket);
@@ -1663,6 +1834,109 @@
 
       q7BedroomCount.addEventListener("input", renderQ7);
       renderQ7();
+
+      function renderQ8() {
+        const rawMinimum = q8MinimumPrice.value;
+        const rawMaximum = q8MaximumPrice.value;
+        const enteredMinimum = Number(rawMinimum);
+        const enteredMaximum = Number(rawMaximum);
+        if (
+          rawMinimum === "" ||
+          rawMaximum === "" ||
+          !Number.isFinite(enteredMinimum) ||
+          !Number.isFinite(enteredMaximum) ||
+          enteredMinimum < 0 ||
+          enteredMaximum < 0
+        ) {
+          q8Answer.textContent = "Enter non-negative minimum and maximum prices to calculate days on market.";
+          q8ChartSubtitle.textContent = "Enter a valid inclusive price range to view the chart.";
+          q8Chart.replaceChildren();
+          q8Results.replaceChildren();
+          return;
+        }
+
+        const minimumPrice = Math.max(enteredMinimum, 10000);
+        const maximumPrice = Math.min(enteredMaximum, 5000000);
+        const cityResults = [...byCityAllRows.entries()].map(([key, city]) => {
+          const matchingSales = (byCityDaysOnMarketByPrice.get(key) ?? [])
+            .filter((sale) => sale.price >= minimumPrice && sale.price <= maximumPrice);
+          const days = matchingSales.map((sale) => sale.daysOnMarket).sort((a, b) => a - b);
+          return {
+            city: city.city,
+            state: city.state,
+            sales: days.length,
+            medianDays: days.length ? median(days) : null
+          };
+        });
+        const withSales = cityResults.filter((city) => city.sales > 0);
+        if (minimumPrice > maximumPrice || !withSales.length) {
+          q8Answer.textContent = "No sales with both list and contract dates match this inclusive price range within the valid-price scope.";
+        } else {
+          const shortestDays = Math.min(...withSales.map((city) => city.medianDays));
+          const shortestCities = withSales.filter((city) => city.medianDays === shortestDays);
+          const cityNames = shortestCities.map((city) => `${city.city}, ${city.state}`);
+          const namesText = cityNames.length > 1
+            ? `${cityNames.slice(0, -1).join(", ")} and ${cityNames[cityNames.length - 1]}`
+            : cityNames[0];
+          q8Answer.textContent = cityNames.length > 1
+            ? `${namesText} are tied for the shortest median days on market at ${shortestDays.toFixed(1)} days for the selected price range.`
+            : `${namesText} has the shortest median days on market at ${shortestDays.toFixed(1)} days for the selected price range.`;
+        }
+        q8ChartSubtitle.textContent = minimumPrice > maximumPrice
+          ? "The selected price range does not overlap the valid-price scope of $10,000–$5,000,000."
+          : `Inclusive price range: ${formatCurrency(minimumPrice)}–${formatCurrency(maximumPrice)}; valid-price scope remains $10,000–$5,000,000. Only sales with both list and contract dates are included.`;
+
+        const orderedCities = [...cityResults].sort((a, b) => {
+          if (a.medianDays === null) return b.medianDays === null ? a.city.localeCompare(b.city) : 1;
+          if (b.medianDays === null) return -1;
+          return a.medianDays - b.medianDays || a.city.localeCompare(b.city);
+        });
+        q8Results.replaceChildren(...orderedCities.map((city) => {
+          const row = document.createElement("tr");
+          const cells = [
+            [`${city.city}, ${city.state}`, "City"],
+            [city.sales.toLocaleString("en-US"), "Sales used"],
+            [city.medianDays === null ? "No qualifying sales" : `${city.medianDays.toFixed(1)} days`, "Median days on market"]
+          ];
+          cells.forEach(([value, label]) => {
+            const cell = document.createElement("td");
+            cell.textContent = value;
+            cell.dataset.label = label;
+            row.append(cell);
+          });
+          return row;
+        }));
+
+        const shortestDays = withSales.length ? Math.min(...withSales.map((city) => city.medianDays)) : null;
+        const longestDays = withSales.length ? Math.max(...withSales.map((city) => city.medianDays)) : 0;
+        q8Chart.replaceChildren(...orderedCities.map((city) => {
+          const row = document.createElement("div");
+          row.className = "q8-bar-row";
+          const label = document.createElement("span");
+          label.className = "bar-label";
+          label.textContent = `${city.city}, ${city.state}`;
+          const track = document.createElement("span");
+          track.className = "q8-track";
+          track.setAttribute("aria-hidden", "true");
+          const bar = document.createElement("span");
+          const isShortest = city.medianDays !== null && city.medianDays === shortestDays;
+          bar.className = `q8-bar${isShortest ? " shortest" : ""}`;
+          bar.style.display = "block";
+          bar.style.width = city.medianDays === null || longestDays === 0
+            ? "0%"
+            : `${city.medianDays / longestDays * 100}%`;
+          track.append(bar);
+          const value = document.createElement("span");
+          value.className = "q8-value";
+          value.textContent = city.medianDays === null ? "No sales" : `${city.medianDays.toFixed(1)} days`;
+          row.append(label, track, value);
+          return row;
+        }));
+      }
+
+      q8MinimumPrice.addEventListener("input", renderQ8);
+      q8MaximumPrice.addEventListener("input", renderQ8);
+      renderQ8();
     }
 
     renderResults().catch((error) => {
