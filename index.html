@@ -572,6 +572,48 @@
       text-align: right;
       font-variant-numeric: tabular-nums;
     }
+    .q9-controls {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.75rem;
+      margin: 1rem 0;
+      padding: 1rem;
+      background: white;
+      border: 1px solid #d8e0e8;
+      border-radius: 0.5rem;
+    }
+    .q9-field {
+      display: grid;
+      gap: 0.35rem;
+    }
+    .q9-field label {
+      color: #12355b;
+      font-weight: 700;
+    }
+    .q9-field select {
+      width: 100%;
+      min-height: 2.75rem;
+      box-sizing: border-box;
+      padding: 0.55rem 0.7rem;
+      color: #1f2937;
+      background: white;
+      border: 1px solid #b9c6d2;
+      border-radius: 0.35rem;
+      font: inherit;
+    }
+    .q9-field select:focus-visible {
+      outline: 3px solid rgb(47 102 144 / 35%);
+      outline-offset: 2px;
+      border-color: #2f6690;
+    }
+    .q9-chart {
+      width: 100%;
+    }
+    .q9-chart svg {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
     table {
       width: 100%;
       border-collapse: collapse;
@@ -646,6 +688,10 @@
         grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
         align-items: start;
         gap: 0.4rem 0.65rem;
+      }
+      .q9-controls {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 0.65rem;
       }
       .q8-bar-row {
         grid-template-columns: minmax(6.5rem, 8rem) minmax(0, 1fr) 4rem;
@@ -1198,8 +1244,24 @@
 
     <section class="question-section" aria-labelledby="q9-title">
       <h2 class="question-title" id="q9-title">Question 9: For a selected city and year, how many sales were recorded in each month, January to December? Use all rows with a sale date. Identify the month with the most sales.</h2>
-      <p class="answer"><strong>Answer:</strong> Pending analysis.</p>
-      <div class="chart-card"><h3>Plot</h3><div class="chart-placeholder">Chart will appear here.</div></div>
+      <div class="q9-controls">
+        <div class="q9-field">
+          <label for="q9-city">City</label>
+          <select id="q9-city" aria-label="Select a city"></select>
+        </div>
+        <div class="q9-field">
+          <label for="q9-year">Year</label>
+          <select id="q9-year" aria-label="Select a sale year"></select>
+        </div>
+      </div>
+      <p class="answer"><strong>Answer:</strong> <span id="q9-answer">Calculating monthly sales…</span></p>
+      <section class="chart-card" aria-labelledby="q9-chart-title">
+        <h3 id="q9-chart-title">Monthly Recorded Sales</h3>
+        <p>All rows with a sale date are counted; sale price filters do not apply.</p>
+        <div class="q9-chart" id="q9-chart">
+          <p class="status">Loading chart…</p>
+        </div>
+      </section>
     </section>
 
     <section class="question-section" aria-labelledby="q10-title">
@@ -1244,6 +1306,10 @@
     const q8ChartSubtitle = document.querySelector("#q8-chart-subtitle");
     const q8Chart = document.querySelector("#q8-chart");
     const q8Results = document.querySelector("#q8-results");
+    const q9City = document.querySelector("#q9-city");
+    const q9Year = document.querySelector("#q9-year");
+    const q9Answer = document.querySelector("#q9-answer");
+    const q9Chart = document.querySelector("#q9-chart");
 
     function parseCsv(text) {
       const rows = [];
@@ -1319,6 +1385,7 @@
       const byCity = new Map();
       const byCityBedrooms = new Map();
       const byCityDaysOnMarketByPrice = new Map();
+      const byCityYearMonths = new Map();
       const byCampusYear = new Map();
       const byCampusDaysOnMarket = new Map();
       const byCampusTaxBurden = new Map();
@@ -1331,6 +1398,22 @@
           byCityAllRows.set(key, { city: row[cityIndex], state: row[stateIndex], prices: [] });
         }
         byCityAllRows.get(key).prices.push(price);
+        const saleDate = row[saleDateIndex];
+        if (saleDate) {
+          if (!/^\d{4}-\d{2}-\d{2}$/.test(saleDate)) {
+            throw new Error(`Invalid sale date for ${row[cityIndex]}, ${row[stateIndex]}.`);
+          }
+          const saleTimestamp = Date.parse(`${saleDate}T00:00:00Z`);
+          const monthIndex = Number(saleDate.slice(5, 7)) - 1;
+          if (!Number.isFinite(saleTimestamp) || monthIndex < 0 || monthIndex > 11) {
+            throw new Error(`Invalid sale date for ${row[cityIndex]}, ${row[stateIndex]}.`);
+          }
+          if (!byCityYearMonths.has(key)) byCityYearMonths.set(key, new Map());
+          const years = byCityYearMonths.get(key);
+          const saleYear = saleDate.slice(0, 4);
+          if (!years.has(saleYear)) years.set(saleYear, Array(12).fill(0));
+          years.get(saleYear)[monthIndex] += 1;
+        }
         if (price < 10000 || price > 5000000) return;
         if (!byCity.has(key)) byCity.set(key, { city: row[cityIndex], state: row[stateIndex], prices: [] });
         byCity.get(key).prices.push(price);
@@ -1937,6 +2020,187 @@
       q8MinimumPrice.addEventListener("input", renderQ8);
       q8MaximumPrice.addEventListener("input", renderQ8);
       renderQ8();
+
+      const q9Months = [
+        "January", "February", "March", "April", "May", "June",
+        "July", "August", "September", "October", "November", "December"
+      ];
+      const q9MonthAbbreviations = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+      const q9CityOptions = [...byCityYearMonths.keys()]
+        .map((key) => {
+          const city = byCityAllRows.get(key);
+          return { key, name: city.city, state: city.state };
+        })
+        .sort((a, b) => a.name.localeCompare(b.name) || a.state.localeCompare(b.state));
+      q9City.replaceChildren(...q9CityOptions.map((city) => {
+        const option = document.createElement("option");
+        option.value = city.key;
+        option.textContent = `${city.name}, ${city.state}`;
+        return option;
+      }));
+
+      const q9YearOptions = [...new Set(
+        [...byCityYearMonths.values()].flatMap((years) => [...years.keys()])
+      )].sort((a, b) => Number(b) - Number(a));
+      q9Year.replaceChildren(...q9YearOptions.map((year) => {
+        const option = document.createElement("option");
+        option.value = year;
+        option.textContent = year;
+        return option;
+      }));
+
+      const q9DefaultSelection = [...byCityYearMonths.entries()]
+        .flatMap(([cityKey, years]) => [...years.entries()].map(([year, counts]) => ({
+          cityKey,
+          year,
+          total: counts.reduce((sum, count) => sum + count, 0)
+        })))
+        .sort((a, b) => b.total - a.total || a.cityKey.localeCompare(b.cityKey) || b.year.localeCompare(a.year))[0];
+      if (!q9DefaultSelection) throw new Error("No sales with a recorded sale date were found.");
+      q9City.value = q9DefaultSelection.cityKey;
+      q9Year.value = q9DefaultSelection.year;
+
+      function renderQ9() {
+        const selectedCity = q9CityOptions.find((city) => city.key === q9City.value);
+        const selectedYear = q9Year.value;
+        if (!selectedCity || !selectedYear) {
+          q9Answer.textContent = "Select a city and year to see monthly sales.";
+          q9Chart.replaceChildren();
+          return;
+        }
+
+        const monthCounts = byCityYearMonths.get(selectedCity.key)?.get(selectedYear) ?? Array(12).fill(0);
+        const mostSales = Math.max(...monthCounts);
+        const busiestMonths = q9Months.filter((_, index) => monthCounts[index] === mostSales);
+        const monthlyCountsText = q9Months.map((month, index) => `${month}: ${monthCounts[index]}`).join("; ");
+        const cityLabel = `${selectedCity.name}, ${selectedCity.state}`;
+        if (mostSales === 0) {
+          q9Answer.textContent = `No sales with a sale date were recorded for ${cityLabel} in ${selectedYear}. Monthly counts: ${monthlyCountsText}.`;
+        } else {
+          const busiestText = busiestMonths.length > 1
+            ? `${busiestMonths.slice(0, -1).join(", ")} and ${busiestMonths[busiestMonths.length - 1]}`
+            : busiestMonths[0];
+          const verb = busiestMonths.length > 1 ? "were tied for the most sales" : "had the most sales";
+          q9Answer.textContent = `For ${cityLabel} in ${selectedYear}, ${busiestText} ${verb} (${mostSales}). Monthly counts: ${monthlyCountsText}.`;
+        }
+
+        const svgNamespace = "http://www.w3.org/2000/svg";
+        const svg = document.createElementNS(svgNamespace, "svg");
+        svg.setAttribute("viewBox", "0 0 760 390");
+        svg.setAttribute("role", "img");
+        svg.setAttribute("aria-labelledby", "q9-svg-title q9-svg-description");
+        const addSvgElement = (name, attributes, text) => {
+          const element = document.createElementNS(svgNamespace, name);
+          Object.entries(attributes).forEach(([attribute, value]) => element.setAttribute(attribute, value));
+          if (text !== undefined) element.textContent = text;
+          return element;
+        };
+        const svgTitle = addSvgElement("title", { id: "q9-svg-title" }, `Monthly recorded sales in ${cityLabel}, ${selectedYear}`);
+        const svgDescription = addSvgElement(
+          "desc",
+          { id: "q9-svg-description" },
+          `${busiestMonths.join(" and ")} ${mostSales === 1 ? "has" : "have"} the most sales with ${mostSales}.`
+        );
+        svg.append(svgTitle, svgDescription);
+
+        const plot = { left: 68, right: 744, top: 28, bottom: 304 };
+        const maxCount = Math.max(...monthCounts);
+        const tickStep = Math.max(1, Math.ceil(maxCount / 4));
+        const axisMaximum = tickStep * 4;
+        const xPosition = (index) => plot.left + index * (plot.right - plot.left) / 11;
+        const yPosition = (count) => plot.bottom - count / axisMaximum * (plot.bottom - plot.top);
+
+        for (let tick = 0; tick <= axisMaximum; tick += tickStep) {
+          const y = yPosition(tick);
+          svg.append(
+            addSvgElement("line", {
+              x1: plot.left,
+              y1: y,
+              x2: plot.right,
+              y2: y,
+              stroke: "#d8e0e8",
+              "stroke-width": "1"
+            }),
+            addSvgElement("text", {
+              x: plot.left - 10,
+              y: y + 4,
+              fill: "#52606d",
+              "font-size": "13",
+              "text-anchor": "end"
+            }, tick.toLocaleString("en-US"))
+          );
+        }
+
+        svg.append(
+          addSvgElement("line", {
+            x1: plot.left,
+            y1: plot.top,
+            x2: plot.left,
+            y2: plot.bottom,
+            stroke: "#52606d",
+            "stroke-width": "1.5"
+          }),
+          addSvgElement("line", {
+            x1: plot.left,
+            y1: plot.bottom,
+            x2: plot.right,
+            y2: plot.bottom,
+            stroke: "#52606d",
+            "stroke-width": "1.5"
+          }),
+          addSvgElement("text", {
+            x: 18,
+            y: (plot.top + plot.bottom) / 2,
+            fill: "#52606d",
+            "font-size": "14",
+            "text-anchor": "middle",
+            transform: `rotate(-90 18 ${(plot.top + plot.bottom) / 2})`
+          }, "Recorded sales"),
+          addSvgElement("text", {
+            x: (plot.left + plot.right) / 2,
+            y: 380,
+            fill: "#52606d",
+            "font-size": "14",
+            "text-anchor": "middle"
+          }, "Month")
+        );
+
+        const points = monthCounts.map((count, index) => `${xPosition(index)},${yPosition(count)}`);
+        svg.append(addSvgElement("polyline", {
+          points: points.join(" "),
+          fill: "none",
+          stroke: "#2f6690",
+          "stroke-width": "3",
+          "stroke-linecap": "round",
+          "stroke-linejoin": "round"
+        }));
+
+        monthCounts.forEach((count, index) => {
+          const circle = addSvgElement("circle", {
+            cx: xPosition(index),
+            cy: yPosition(count),
+            r: count === mostSales ? "6" : "4",
+            fill: count === mostSales ? "#e07831" : "#2f6690",
+            stroke: "white",
+            "stroke-width": "2"
+          });
+          circle.append(addSvgElement("title", {}, `${q9Months[index]}: ${count.toLocaleString("en-US")} sales`));
+          svg.append(circle);
+          svg.append(addSvgElement("text", {
+            x: xPosition(index),
+            y: plot.bottom + 22,
+            fill: "#52606d",
+            "font-size": "12",
+            "text-anchor": "middle"
+          }, q9MonthAbbreviations[index]));
+        });
+
+        q9Chart.replaceChildren(svg);
+      }
+
+      q9City.addEventListener("change", renderQ9);
+      q9Year.addEventListener("change", renderQ9);
+      renderQ9();
     }
 
     renderResults().catch((error) => {
