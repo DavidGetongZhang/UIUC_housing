@@ -372,6 +372,49 @@
       text-align: right;
       font-variant-numeric: tabular-nums;
     }
+    .q6-chart {
+      display: grid;
+      gap: 0.65rem;
+    }
+    .q6-bar-row {
+      display: grid;
+      grid-template-columns: minmax(12rem, 17rem) minmax(0, 1fr) 4rem;
+      align-items: center;
+      gap: 0.75rem;
+    }
+    .q6-track {
+      height: 1.4rem;
+      overflow: hidden;
+      background: #edf2f7;
+      border-radius: 0.25rem;
+    }
+    .q6-bar {
+      height: 100%;
+      background: #9db1c3;
+      border-radius: 0.25rem;
+    }
+    .q6-bar.highest { background: #e07831; }
+    .q6-bar.lowest { background: #2f6690; }
+    .q6-value {
+      text-align: right;
+      font-size: 0.875rem;
+      font-variant-numeric: tabular-nums;
+    }
+    .q6-table-wrap {
+      margin-top: 1.5rem;
+      overflow-x: auto;
+      border: 1px solid #d8e0e8;
+      border-radius: 0.35rem;
+    }
+    .q6-table th,
+    .q6-table td {
+      padding: 0.65rem 0.8rem;
+    }
+    .q6-table td:not(:first-child),
+    .q6-table th:not(:first-child) {
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
     table {
       width: 100%;
       border-collapse: collapse;
@@ -433,6 +476,10 @@
         grid-template-columns: minmax(6.5rem, 8rem) minmax(0, 1fr) 3rem;
         gap: 0.5rem;
       }
+      .q6-bar-row {
+        grid-template-columns: minmax(6.5rem, 8rem) minmax(0, 1fr) 3rem;
+        gap: 0.5rem;
+      }
       .q3-axis-labels {
         font-size: 0.65rem;
       }
@@ -447,6 +494,10 @@
       }
       .q5-bar-row .bar-label,
       .q5-value {
+        font-size: 0.75rem;
+      }
+      .q6-bar-row .bar-label,
+      .q6-value {
         font-size: 0.75rem;
       }
       .q3-table-wrap {
@@ -582,6 +633,52 @@
         font-weight: 700;
       }
       .q5-table tbody td::before {
+        color: #52606d;
+        content: attr(data-label);
+        font-size: 0.68rem;
+        font-weight: 400;
+      }
+      .q6-table-wrap {
+        overflow: visible;
+        border: 0;
+      }
+      .q6-table,
+      .q6-table tbody {
+        display: block;
+      }
+      .q6-table thead {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip: rect(0, 0, 0, 0);
+        white-space: nowrap;
+        clip-path: inset(50%);
+      }
+      .q6-table tbody tr {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        margin-bottom: 0.5rem;
+        padding: 0.4rem;
+        background: white;
+        border: 1px solid #d8e0e8;
+        border-radius: 0.35rem;
+      }
+      .q6-table tbody td {
+        display: flex;
+        flex-direction: column;
+        gap: 0.15rem;
+        padding: 0.45rem;
+        border: 0;
+        text-align: left !important;
+        overflow-wrap: anywhere;
+      }
+      .q6-table tbody td:first-child {
+        grid-column: 1 / -1;
+        color: #12355b;
+        font-weight: 700;
+      }
+      .q6-table tbody td::before {
         color: #52606d;
         content: attr(data-label);
         font-size: 0.68rem;
@@ -745,8 +842,25 @@
 
     <section class="question-section" aria-labelledby="q6-title">
       <h2 class="question-title" id="q6-title">Question 6: For each campus area, what is the total annual property tax as a percent of the total sale price? Add up tax_annual_amount and add up sale_price for the campus area, then divide the first sum by the second. Use rows with a valid price and a tax_annual_amount greater than 0 and less than 10% of the sale price. A few tax amounts are obvious errors (one is $1,000,000,000), and a single one would distort a sum. Which campus area has the highest tax burden, and which has the lowest?</h2>
-      <p class="answer"><strong>Answer:</strong> Pending analysis.</p>
-      <div class="chart-card"><h3>Plot</h3><div class="chart-placeholder">Chart will appear here.</div></div>
+      <p class="answer"><strong>Answer:</strong> <span id="q6-answer">Calculating campus-area tax burdens…</span></p>
+      <section class="chart-card" aria-labelledby="q6-chart-title">
+        <h3 id="q6-chart-title">Annual Property Tax as a Share of Sale Price</h3>
+        <p>Sum of qualifying annual taxes ÷ sum of qualifying sale prices. Bars are highlighted for the highest and lowest campus-area rates.</p>
+        <div class="q6-chart" id="q6-chart" role="img" aria-label="Bar chart of annual property tax as a percent of sale price for each campus area">
+          <p class="status">Loading chart…</p>
+        </div>
+      </section>
+      <section class="chart-card" aria-labelledby="q6-table-title">
+        <h3 id="q6-table-title">Qualifying Tax and Sale Totals by Campus Area</h3>
+        <div class="q6-table-wrap">
+          <table class="q6-table">
+            <thead>
+              <tr><th scope="col">Campus area</th><th scope="col">Sales used</th><th scope="col">Annual tax total</th><th scope="col">Sale price total</th><th scope="col">Tax burden</th></tr>
+            </thead>
+            <tbody id="q6-results"><tr><td class="status" colspan="5">Loading…</td></tr></tbody>
+          </table>
+        </div>
+      </section>
     </section>
 
     <section class="question-section" aria-labelledby="q7-title">
@@ -795,6 +909,9 @@
     const q5Answer = document.querySelector("#q5-answer");
     const q5Results = document.querySelector("#q5-results");
     const q5Chart = document.querySelector("#q5-chart");
+    const q6Answer = document.querySelector("#q6-answer");
+    const q6Results = document.querySelector("#q6-results");
+    const q6Chart = document.querySelector("#q6-chart");
 
     function parseCsv(text) {
       const rows = [];
@@ -864,10 +981,12 @@
       const saleDateIndex = headers.indexOf("sale_date");
       const listDateIndex = headers.indexOf("list_date");
       const contractDateIndex = headers.indexOf("contract_date");
+      const annualTaxIndex = headers.indexOf("tax_annual_amount");
       const byCityAllRows = new Map();
       const byCity = new Map();
       const byCampusYear = new Map();
       const byCampusDaysOnMarket = new Map();
+      const byCampusTaxBurden = new Map();
 
       rows.forEach((row) => {
         const price = Number(row[priceIndex]);
@@ -880,6 +999,23 @@
         if (price < 10000 || price > 5000000) return;
         if (!byCity.has(key)) byCity.set(key, { city: row[cityIndex], state: row[stateIndex], prices: [] });
         byCity.get(key).prices.push(price);
+        const taxValue = row[annualTaxIndex];
+        if (row[universityIndex] && taxValue !== "") {
+          const annualTax = Number(taxValue);
+          if (!Number.isFinite(annualTax)) {
+            throw new Error(`Invalid annual tax amount for ${row[universityIndex]}.`);
+          }
+          if (annualTax > 0 && annualTax < price * 0.1) {
+            const campus = row[universityIndex];
+            if (!byCampusTaxBurden.has(campus)) {
+              byCampusTaxBurden.set(campus, { university: campus, taxTotal: 0, saleTotal: 0, sales: 0 });
+            }
+            const totals = byCampusTaxBurden.get(campus);
+            totals.taxTotal += annualTax;
+            totals.saleTotal += price;
+            totals.sales += 1;
+          }
+        }
         const listDate = row[listDateIndex];
         const contractDate = row[contractDateIndex];
         if (row[universityIndex] && listDate && contractDate) {
@@ -1201,6 +1337,64 @@
         const value = document.createElement("span");
         value.className = "q5-value";
         value.textContent = `${campus.medianDays.toFixed(1)}`;
+        row.append(label, track, value);
+        return row;
+      }));
+
+      const q6CampusBurden = [...byCampusTaxBurden.values()]
+        .map((campus) => ({
+          ...campus,
+          burden: campus.taxTotal / campus.saleTotal * 100
+        }))
+        .sort((a, b) => b.burden - a.burden || a.university.localeCompare(b.university));
+      const highestBurden = Math.max(...q6CampusBurden.map((campus) => campus.burden));
+      const lowestBurden = Math.min(...q6CampusBurden.map((campus) => campus.burden));
+      const highestBurdenCampuses = q6CampusBurden.filter((campus) => Math.abs(campus.burden - highestBurden) < Number.EPSILON);
+      const lowestBurdenCampuses = q6CampusBurden.filter((campus) => Math.abs(campus.burden - lowestBurden) < Number.EPSILON);
+      const formatCampusNames = (campuses) => {
+        const names = campuses.map((campus) => campus.university);
+        return names.length > 1 ? `${names.slice(0, -1).join(", ")} and ${names[names.length - 1]}` : names[0];
+      };
+      q6Answer.textContent = `Highest tax burden: ${formatCampusNames(highestBurdenCampuses)} at ${highestBurden.toFixed(2)}%. Lowest: ${formatCampusNames(lowestBurdenCampuses)} at ${lowestBurden.toFixed(2)}%.`;
+
+      q6Results.replaceChildren(...q6CampusBurden.map((campus) => {
+        const row = document.createElement("tr");
+        const cells = [
+          [campus.university, "Campus area"],
+          [campus.sales.toLocaleString("en-US"), "Sales used"],
+          [formatCurrency(campus.taxTotal), "Annual tax total"],
+          [formatCurrency(campus.saleTotal), "Sale price total"],
+          [`${campus.burden.toFixed(2)}%`, "Tax burden"]
+        ];
+        cells.forEach(([value, label]) => {
+          const cell = document.createElement("td");
+          cell.textContent = value;
+          cell.dataset.label = label;
+          row.append(cell);
+        });
+        return row;
+      }));
+
+      const maxBurden = Math.max(...q6CampusBurden.map((campus) => campus.burden));
+      q6Chart.replaceChildren(...q6CampusBurden.map((campus) => {
+        const row = document.createElement("div");
+        row.className = "q6-bar-row";
+        const label = document.createElement("span");
+        label.className = "bar-label";
+        label.textContent = campus.university;
+        const track = document.createElement("span");
+        track.className = "q6-track";
+        track.setAttribute("aria-hidden", "true");
+        const bar = document.createElement("span");
+        const isHighest = Math.abs(campus.burden - highestBurden) < Number.EPSILON;
+        const isLowest = Math.abs(campus.burden - lowestBurden) < Number.EPSILON;
+        bar.className = `q6-bar${isHighest ? " highest" : ""}${isLowest ? " lowest" : ""}`;
+        bar.style.display = "block";
+        bar.style.width = `${campus.burden / maxBurden * 100}%`;
+        track.append(bar);
+        const value = document.createElement("span");
+        value.className = "q6-value";
+        value.textContent = `${campus.burden.toFixed(2)}%`;
         row.append(label, track, value);
         return row;
       }));
