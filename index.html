@@ -90,6 +90,9 @@
       color: #52606d;
       font-size: 0.875rem;
     }
+    .insights-table-wrap {
+      overflow-x: auto;
+    }
     .q1-chart {
       display: grid;
       gap: 0.65rem;
@@ -1344,6 +1347,26 @@
         </div>
       </section>
     </section>
+
+    <section class="question-section" aria-labelledby="insights-title">
+      <h2 class="question-title" id="insights-title">Insights</h2>
+      <h3>Data quality: How do unusual prices affect the analysis?</h3>
+      <p>The <a href="https://github.com/uidfc-business-emerging-technologies/campustown-home-sales-starter/blob/main/docs/data_description_sheet.md#five-things-that-will-bite-you">data description sheet</a> warns that some sale prices are implausible and that a few very high prices can strongly affect averages. For the standard analyses, I included prices from $10,000 through $5,000,000, including both endpoints. This is an analysis scope, not a judgment that every sale outside it is incorrect: some expensive sales may be genuine. The original data remains unchanged, and each listing remains a separate sale.</p>
+      <p>Athens, Georgia illustrates the effect. Without the price rule, its mean sale price is <span id="insight-all-mean">loading</span>; with the rule, it is <span id="insight-valid-mean">loading</span>. The filter excludes <span id="insight-excluded">loading</span> Athens sales, including its largest recorded sale of <span id="insight-largest-sale">loading</span>. Its median is <span id="insight-all-median">loading</span> before filtering and <span id="insight-valid-median">loading</span> afterward. Because the mean uses every price, very large sales can pull it upward, while the median depends on the middle of the ordered prices.</p>
+      <p>The choice also affects comparisons: Athens changes from rank <span id="insight-all-rank">loading</span> to rank <span id="insight-valid-rank">loading</span> among cities ranked by mean price. The table compares the same city before and after the rule, as in Question 3. Question 2 intentionally uses all rows instead, so its all-row result should not be mistaken for the standard filtered result. Neither view proves that the excluded sales were errors; the comparison shows why the chosen scope should be reported alongside an answer.</p>
+      <section class="chart-card" aria-labelledby="insights-table-title">
+        <h3 id="insights-table-title">Athens, GA: Before and After the Price Rule</h3>
+        <p>Rank compares city means, with rank 1 highest. Prices are in US dollars.</p>
+        <div class="insights-table-wrap">
+          <table>
+            <thead>
+              <tr><th scope="col">Price scope</th><th scope="col">Sales</th><th scope="col">Mean</th><th scope="col">Median</th><th scope="col">Mean rank</th></tr>
+            </thead>
+            <tbody id="insights-results"><tr><td class="status" colspan="5">Loading…</td></tr></tbody>
+          </table>
+        </div>
+      </section>
+    </section>
   </main>
 
   <footer>
@@ -1361,6 +1384,7 @@
     const q3Answer = document.querySelector("#q3-answer");
     const q3Results = document.querySelector("#q3-results");
     const q3Chart = document.querySelector("#q3-chart");
+    const insightsResults = document.querySelector("#insights-results");
     const q4Answer = document.querySelector("#q4-answer");
     const q4Results = document.querySelector("#q4-results");
     const q4Chart = document.querySelector("#q4-chart");
@@ -1678,6 +1702,37 @@
           rankChange: validGroup.validRank - group.allRank
         };
       });
+      const insightCity = q3Cities.find((group) => group.city === "Athens" && group.state === "GA");
+      const insightValidCity = byCity.get("Athens|GA");
+      if (!insightCity || !insightValidCity) throw new Error("Athens price data could not be found.");
+      const insightValidMedian = median([...insightValidCity.prices].sort((a, b) => a - b));
+      const insightValues = {
+        "insight-all-mean": formatCurrency(insightCity.mean),
+        "insight-valid-mean": formatCurrency(insightCity.validMean),
+        "insight-excluded": (insightCity.prices.length - insightValidCity.prices.length).toLocaleString("en-US"),
+        "insight-largest-sale": formatCurrency(Math.max(...insightCity.prices)),
+        "insight-all-median": formatCurrency(insightCity.median),
+        "insight-valid-median": formatCurrency(insightValidMedian),
+        "insight-all-rank": insightCity.allRank.toLocaleString("en-US"),
+        "insight-valid-rank": insightCity.validRank.toLocaleString("en-US")
+      };
+      Object.entries(insightValues).forEach(([id, value]) => {
+        document.getElementById(id).textContent = value;
+      });
+      const insightRows = [
+        ["All sales", insightCity.prices.length, insightCity.mean, insightCity.median, insightCity.allRank],
+        ["$10,000–$5,000,000", insightValidCity.prices.length, insightCity.validMean, insightValidMedian, insightCity.validRank]
+      ];
+      insightsResults.replaceChildren(...insightRows.map(([scope, count, average, cityMedian, rank]) => {
+        const row = document.createElement("tr");
+        [scope, count.toLocaleString("en-US"), formatCurrency(average), formatCurrency(cityMedian), rank.toLocaleString("en-US")]
+          .forEach((value) => {
+            const cell = document.createElement("td");
+            cell.textContent = value;
+            row.append(cell);
+          });
+        return row;
+      }));
       const changedRanks = q3Cities.filter((group) => group.rankChange !== 0);
       const rankChangeDescriptions = changedRanks.map((group) => {
         const movement = Math.abs(group.rankChange);
@@ -2509,6 +2564,14 @@
     renderResults().catch((error) => {
       results.innerHTML = `<tr><td class="status error" colspan="4">${error.message}</td></tr>`;
       caption.textContent = "The results could not be loaded.";
+      insightsResults.textContent = "";
+      const errorRow = document.createElement("tr");
+      const errorCell = document.createElement("td");
+      errorCell.colSpan = 5;
+      errorCell.className = "status error";
+      errorCell.textContent = `The insights could not be loaded: ${error.message}`;
+      errorRow.append(errorCell);
+      insightsResults.append(errorRow);
     });
   </script>
 </body>
