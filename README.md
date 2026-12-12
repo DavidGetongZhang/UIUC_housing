@@ -2,7 +2,27 @@
 
 ## What this site is for
 
-_Replace this line with your site's question and audience, or a short description of the site._
+This site is for anyone who wants to buy a house in these 18 college town areas: 
+1. Ann Arbor, Michigan: University of Michigan
+2. Athens, Georgia: University of Georgia
+3. Carrboro, North Carolina — University of North Carolina at Chapel Hill
+4. Champaign, Illinois: University of Illinois Urbana-Champaign
+5. Chapel Hill, North Carolina: University of North Carolina at Chapel Hill
+6. Charlottesville, Virginia: University of Virginia
+7. Davis, California: University of California, Davis
+8. Gainesville, Florida: University of Florida
+9. Iowa City, Iowa: University of Iowa
+10. Lafayette, Indiana: Purdue University
+11. Madison, Wisconsin: University of Wisconsin-Madison
+12. Middleton, Wisconsin: University of Wisconsin-Madison
+13. Newberry, Florida: University of Florida
+14. Pittsboro, North Carolina: University of North Carolina at Chapel Hill
+15. Savoy, Illinois: University of Illinois Urbana-Champaign
+16. State College, Pennsylvania: Pennsylvania State University
+17. Urbana, Illinois: University of Illinois Urbana-Champaign
+18. West Lafayette, Indiana: Purdue University
+
+If you are looking for regions with affordable housing prices or the best combination of affordability and proximity to a university, then this is the place for you! Feel free to explore the things you need!
 
 ## Live site
 
@@ -14,7 +34,7 @@ _Replace this line. Say which rows you left out and why, and how each figure on 
 
 ## Tools I used
 
-GitHub Copilot Pro (more information: https://github.com/features/copilot)
+GitHub Copilot Pro (for more information: https://github.com/features/copilot)
 
 ## Citation
 
