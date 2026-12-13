@@ -1923,6 +1923,34 @@
     const q10Answer = document.querySelector("#q10-answer");
     const q10Chart = document.querySelector("#q10-chart");
     const q10ChartSubtitle = document.querySelector("#q10-chart-subtitle");
+    const initialFilterParams = new URLSearchParams(window.location.search);
+    [
+      [q7BedroomCount, "q7Bedrooms"],
+      [q8MinimumPrice, "q8MinPrice"],
+      [q8MaximumPrice, "q8MaxPrice"],
+      [q10Budget, "q10Budget"],
+      [q10Bedrooms, "q10Bedrooms"]
+    ].forEach(([input, parameter]) => {
+      if (initialFilterParams.has(parameter)) input.value = initialFilterParams.get(parameter);
+    });
+
+    function updateShareableFilters() {
+      const url = new URL(window.location.href);
+      const filterValues = {
+        q7Bedrooms: q7BedroomCount.value,
+        q8MinPrice: q8MinimumPrice.value,
+        q8MaxPrice: q8MaximumPrice.value,
+        q9City: q9City.value,
+        q9Year: q9Year.value,
+        q10Campus: q10Campus.value,
+        q10Budget: q10Budget.value,
+        q10Bedrooms: q10Bedrooms.value
+      };
+      Object.entries(filterValues).forEach(([parameter, value]) => {
+        url.searchParams.set(parameter, value);
+      });
+      window.history.replaceState(window.history.state, "", url);
+    }
 
     function parseCsv(text) {
       const rows = [];
@@ -2829,8 +2857,8 @@
         })))
         .sort((a, b) => b.total - a.total || a.cityKey.localeCompare(b.cityKey) || b.year.localeCompare(a.year))[0];
       if (!q9DefaultSelection) throw new Error("No sales with a recorded sale date were found.");
-      q9City.value = q9DefaultSelection.cityKey;
-      q9Year.value = q9DefaultSelection.year;
+      q9City.value = initialFilterParams.get("q9City") ?? q9DefaultSelection.cityKey;
+      q9Year.value = initialFilterParams.get("q9Year") ?? q9DefaultSelection.year;
 
       const q9Markers = new Map();
       const q9SvgNamespace = "http://www.w3.org/2000/svg";
@@ -2860,6 +2888,7 @@
         const selectCity = () => {
           q9City.value = city.key;
           renderQ9();
+          updateShareableFilters();
         };
         marker.addEventListener("click", selectCity);
         marker.addEventListener("keydown", (event) => {
@@ -3078,7 +3107,12 @@
           option.textContent = campus;
           return option;
         }));
-      if (q10CampusOptions.length) q10Campus.value = q10CampusOptions[0].campus;
+      const initialCampus = initialFilterParams.get("q10Campus");
+      if (initialCampus !== null) {
+        q10Campus.value = initialCampus;
+      } else if (q10CampusOptions.length) {
+        q10Campus.value = q10CampusOptions[0].campus;
+      }
 
       function renderQ10() {
         const rawBudget = q10Budget.value;
@@ -3277,6 +3311,11 @@
       q10Budget.addEventListener("input", renderQ10);
       q10Bedrooms.addEventListener("input", renderQ10);
       renderQ10();
+      [q7BedroomCount, q8MinimumPrice, q8MaximumPrice, q10Budget, q10Bedrooms]
+        .forEach((input) => input.addEventListener("input", updateShareableFilters));
+      [q9City, q9Year, q10Campus]
+        .forEach((select) => select.addEventListener("change", updateShareableFilters));
+      updateShareableFilters();
       compactCharts.addEventListener("change", () => {
         renderQ9();
         renderQ10();
