@@ -28,20 +28,30 @@ If you are looking for regions with affordable housing prices or the best combin
 
 [https://your-username.github.io/your-repo-name/](https://davidgetongzhang.github.io/UIUC_housing/)
 
-The dark-mode button follows your device setting until you choose a mode, then remembers your choice in that browser.
-Select a column heading in any results or Insights table to sort it; select it again to reverse the order.
-Sort icons indicate the active column and direction; controls provide hover and keyboard-focus feedback in both themes.
-On phones and tablets, tables stack into labeled cards and the charts resize to fit the screen.
-Charts and the map use a consistent blue, muted blue-gray, and orange palette; orange highlights answer cities and key results.
-Charts label their axes and use theme-matched tooltips on monthly points and distance bins; hover, focus, or tap to see values.
-The city comparison shows median prices and sale counts side by side for sales priced from $10,000 to $5,000,000, inclusive. Its selections are included in the shareable page address and are independent of the question filters.
-Question 10 includes minimum and maximum distance-to-campus sliders synchronized with exact number inputs. Both endpoints are included, and the range is saved in the shareable page address.
-
 ## Data notes
 
-The site's **Data and Methods** section describes the price scope, date calculations, missing-value handling, groupings, chart types, and dataset citation. See the [data description sheet](docs/data_description_sheet.md) for additional data-quality warnings.
+### Data Cleaning and Definitions
+Rows Left Out and Data Quality Issues
+The dataset contains 35,442 completed sales across 18 cities. The following issues affect the analysis:
+1. Missing dates: Rows without valid listing or contract dates are excluded from Days on Market calculations. Missing dates are not random, so these results may not represent every sale.
+2. Duplicate addresses: Repeated addresses are retained because they may represent different condo or apartment units. Each sale is treated as a separate observation.
+3. Unrealistic sale prices: Standard price-based analyses use sales between $10,000 and $5,000,000, inclusive. Some questions explicitly use all rows instead.
+4. Unreliable property types: The home_type field is not used because many condos are incorrectly labeled as single-family homes.
+5. Implausible property values: Some records contain zero square footage, unusually large lots, 60 bathrooms, or an extreme property tax amount. Q6 uses additional tax filters to exclude unreliable values.
 
-The Question 9 map places cities at the median latitude and longitude of their sales. Its state boundaries come from the public-domain [Natural Earth 1:110m admin-1 data](https://github.com/nvkelso/natural-earth-vector/blob/master/geojson/ne_110m_admin_1_states_provinces.geojson). To regenerate the committed light and dark map backgrounds, download that GeoJSON and run `python3 scripts/make_us_map.py path/to/ne_110m_admin_1_states_provinces.geojson`.
+Other original dataset exclusions include active listings, withheld addresses, duplicate source records, and cities with fewer than 90 sales.
+Figure Definitions
+- Q1: Median sale price by city, using valid prices.
+- Q2: Mean, median, and percentage gap using all rows. Gap = (mean − median) / median × 100%.
+- Q3: City rankings by mean sale price, using all rows and valid-price rows separately.
+- Q4: Percentage change in median sale price from 2024 to 2025 by campus area.
+- Q5: Median Days on Market, calculated as contract date minus listing date.
+- Q6: Total qualifying annual property taxes divided by total qualifying sale prices × 100%. Tax must be greater than zero and less than 10% of sale price.
+- Q7: Median sale price and number of sales for the selected exact bedroom count, by city.
+- Q8: Median Days on Market and number of sales within the selected price range.
+- Q9: Monthly sales count by selected city and year, using all rows with a valid sale date.
+- Q10: Median straight-line distance to campus among sales meeting the selected budget, bedroom, distance, and property-feature conditions.
+All price filters are inclusive unless otherwise specified. Missing values are excluded from calculations requiring those fields.
 
 ## Tools I used
 
