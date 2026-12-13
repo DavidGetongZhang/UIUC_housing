@@ -37,8 +37,8 @@ def main(source):
     assets = Path(__file__).resolve().parent.parent / "assets"
     assets.mkdir(exist_ok=True)
     palettes = [
-        ("us-states.svg", "#e7f0f7", "#f3f5ef", "#a8b8c2"),
-        ("us-states-dark.svg", "#172739", "#344d5f", "#9ab0c0"),
+        ("us-states.svg", "#edf2f7", "#ffffff", "#9db1c3"),
+        ("us-states-dark.svg", "#101923", "#1b2a39", "#526a7f"),
     ]
     for filename, water, land, boundary in palettes:
         (assets / filename).write_text(

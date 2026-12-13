@@ -25,10 +25,28 @@
   <style>
     :root {
       color-scheme: light;
+      --color-primary: #2f6690;
+      --color-accent: #e07831;
+      --color-series: #9db1c3;
+      --color-track: #edf2f7;
+      --color-axis: #52606d;
+      --color-border: #d8e0e8;
+      --color-control-border: #b9c6d2;
+      --color-surface: #fff;
+      --color-control-surface: #fff;
+      --color-header-background: #f0f4f8;
+      --color-text: #1f2937;
+      --color-heading: #12355b;
+      --color-background: #f5f7fb;
+      --color-map-water: #edf2f7;
+      --color-map-marker-stroke: #12355b;
+      --color-map-focus: #111827;
+      --color-accent-label: #a84d14;
+      --color-focus: #2f6690;
       font-family: "Roboto", Arial, sans-serif;
       font-size: 16px;
-      color: #1f2937;
-      background: #f5f7fb;
+      color: var(--color-text);
+      background: var(--color-background);
     }
     body {
       margin: 0;
@@ -43,7 +61,7 @@
     h1 {
       max-width: 42rem;
       margin: 0;
-      color: #12355b;
+      color: var(--color-heading);
       font-size: clamp(1.8rem, 4vw, 2.5rem);
       font-weight: 700;
       letter-spacing: -0.035em;
@@ -69,16 +87,16 @@
     .theme-toggle {
       min-height: 2.75rem;
       padding: 0.5rem 0.85rem;
-      color: #12355b;
-      background: white;
-      border: 1px solid #b9c6d2;
+      color: var(--color-heading);
+      background: var(--color-control-surface);
+      border: 1px solid var(--color-control-border);
       border-radius: 0.35rem;
       font: inherit;
       font-weight: 700;
       cursor: pointer;
     }
     .theme-toggle:focus-visible {
-      outline: 3px solid #2f6690;
+      outline: 3px solid var(--color-focus);
       outline-offset: 2px;
     }
     .theme-status {
@@ -89,7 +107,7 @@
     }
     .question-title {
       margin: 0 0 0.75rem;
-      color: #12355b;
+      color: var(--color-heading);
       font-size: clamp(1.25rem, 2.5vw, 1.5rem);
       font-weight: 700;
       letter-spacing: -0.015em;
@@ -100,28 +118,28 @@
       font-size: 1.025rem;
     }
     .answer strong {
-      color: #12355b;
+      color: var(--color-heading);
     }
     .chart-placeholder {
       min-height: 4rem;
       display: grid;
       place-items: center;
-      color: #52606d;
-      background: #f5f7fb;
-      border: 1px dashed #b9c6d2;
+      color: var(--color-axis);
+      background: var(--color-background);
+      border: 1px dashed var(--color-control-border);
       border-radius: 0.35rem;
       font-size: 0.9rem;
     }
     .note {
       padding: 1rem 1.25rem;
-      border-left: 0.3rem solid #2f6690;
-      background: #e7f0f7;
+      border-left: 0.3rem solid var(--color-primary);
+      background: var(--color-track);
     }
     .table-wrap {
       margin-top: 2rem;
       overflow-x: auto;
-      background: white;
-      border: 1px solid #d8e0e8;
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
       border-radius: 0.5rem;
       box-shadow: 0 0.25rem 1rem rgb(18 53 91 / 8%);
     }
@@ -148,7 +166,7 @@
       justify-content: flex-end;
     }
     .sort-button:focus-visible {
-      outline: 3px solid #2f6690;
+      outline: 3px solid var(--color-focus);
       outline-offset: 3px;
     }
     .sort-indicator::after { content: "↕"; }
@@ -157,19 +175,19 @@
     .chart-card {
       margin-top: 1.5rem;
       padding: 1.25rem;
-      background: white;
-      border: 1px solid #d8e0e8;
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
       border-radius: 0.5rem;
       box-shadow: 0 0.25rem 1rem rgb(18 53 91 / 8%);
     }
     .chart-card h3 {
       margin: 0 0 0.25rem;
-      color: #12355b;
+      color: var(--color-heading);
       font-weight: 600;
     }
     .chart-card p {
       margin: 0 0 1rem;
-      color: #52606d;
+      color: var(--color-axis);
       font-size: 0.875rem;
       line-height: 1.5;
     }
@@ -190,6 +208,10 @@
     .bar-value {
       font-size: 0.875rem;
     }
+    .answer-highlight {
+      color: var(--color-accent-label);
+      font-weight: 700;
+    }
     .bar-value {
       text-align: right;
       font-variant-numeric: tabular-nums;
@@ -197,16 +219,16 @@
     .bar-track {
       height: 1.35rem;
       overflow: hidden;
-      background: #edf2f7;
+      background: var(--color-track);
       border-radius: 0.25rem;
     }
     .bar-fill {
       height: 100%;
-      background: #9db1c3;
+      background: var(--color-series);
       border-radius: 0.25rem;
     }
     .bar-fill.highest {
-      background: #e07831;
+      background: var(--color-accent);
     }
     .q2-chart {
       display: grid;
@@ -221,16 +243,16 @@
     .q2-bar-track {
       height: 1.35rem;
       overflow: hidden;
-      background: #edf2f7;
+      background: var(--color-track);
       border-radius: 0.25rem;
     }
     .q2-bar-fill {
       height: 100%;
-      background: #9db1c3;
+      background: var(--color-series);
       border-radius: 0.25rem;
     }
     .q2-bar-fill.highest {
-      background: #e07831;
+      background: var(--color-accent);
     }
     .q2-bar-value {
       text-align: right;
@@ -240,7 +262,7 @@
     .q2-table-wrap {
       margin-top: 1.5rem;
       overflow-x: auto;
-      border: 1px solid #d8e0e8;
+      border: 1px solid var(--color-border);
       border-radius: 0.35rem;
     }
     .q2-table th,
@@ -261,7 +283,7 @@
       grid-template-columns: minmax(8.5rem, 11rem) minmax(0, 1fr) 4rem;
       gap: 0.75rem;
       align-items: center;
-      color: #52606d;
+      color: var(--color-axis);
       font-size: 0.75rem;
     }
     .q3-axis-scale {
@@ -278,7 +300,7 @@
     .q3-rank-track {
       position: relative;
       height: 1.35rem;
-      background: #edf2f7;
+      background: var(--color-track);
       border-radius: 0.25rem;
     }
     .q3-rank-track::before {
@@ -287,7 +309,7 @@
       bottom: 0;
       left: 50%;
       width: 1px;
-      background: #52606d;
+      background: var(--color-axis);
       content: "";
     }
     .q3-rank-change {
@@ -297,17 +319,17 @@
       border-radius: 0.2rem;
     }
     .q3-rank-change.improved {
-      background: #2f6690;
+      background: var(--color-primary);
     }
     .q3-rank-change.dropped {
-      background: #e07831;
+      background: var(--color-accent);
     }
     .q3-rank-change.unchanged {
       top: 0.45rem;
       width: 0.45rem;
       height: 0.45rem;
       margin-left: -0.225rem;
-      background: #708090;
+      background: var(--color-series);
       border-radius: 50%;
     }
     .q3-rank-value {
@@ -320,7 +342,7 @@
       flex-wrap: wrap;
       gap: 0.75rem 1.25rem;
       margin-top: 1rem;
-      color: #52606d;
+      color: var(--color-axis);
       font-size: 0.8rem;
     }
     .q3-legend span {
@@ -333,13 +355,13 @@
       height: 0.7rem;
       border-radius: 0.15rem;
     }
-    .q3-legend .improved { background: #2f6690; }
-    .q3-legend .dropped { background: #e07831; }
-    .q3-legend .unchanged { background: #708090; }
+    .q3-legend .improved { background: var(--color-primary); }
+    .q3-legend .dropped { background: var(--color-accent); }
+    .q3-legend .unchanged { background: var(--color-series); }
     .q3-table-wrap {
       margin-top: 1.5rem;
       overflow-x: auto;
-      border: 1px solid #d8e0e8;
+      border: 1px solid var(--color-border);
       border-radius: 0.35rem;
     }
     .q3-table th,
@@ -363,7 +385,7 @@
       gap: 0.75rem;
     }
     .q4-axis-labels {
-      color: #52606d;
+      color: var(--color-axis);
       font-size: 0.75rem;
     }
     .q4-axis-scale {
@@ -374,7 +396,7 @@
     .q4-track {
       position: relative;
       height: 1.4rem;
-      background: #edf2f7;
+      background: var(--color-track);
       border-radius: 0.25rem;
     }
     .q4-track::before {
@@ -383,7 +405,7 @@
       bottom: 0;
       left: 50%;
       width: 1px;
-      background: #52606d;
+      background: var(--color-axis);
       content: "";
     }
     .q4-bar {
@@ -392,9 +414,9 @@
       height: 1rem;
       border-radius: 0.2rem;
     }
-    .q4-bar.increase { background: #9db1c3; }
-    .q4-bar.decrease { background: #2f6690; }
-    .q4-bar.largest { background: #e07831; }
+    .q4-bar.increase { background: var(--color-series); }
+    .q4-bar.decrease { background: var(--color-primary); }
+    .q4-bar.largest { background: var(--color-accent); }
     .q4-value {
       text-align: right;
       font-size: 0.875rem;
@@ -403,7 +425,7 @@
     .q4-table-wrap {
       margin-top: 1.5rem;
       overflow-x: auto;
-      border: 1px solid #d8e0e8;
+      border: 1px solid var(--color-border);
       border-radius: 0.35rem;
     }
     .q4-table th,
@@ -428,16 +450,16 @@
     .q5-track {
       height: 1.4rem;
       overflow: hidden;
-      background: #edf2f7;
+      background: var(--color-track);
       border-radius: 0.25rem;
     }
     .q5-bar {
       height: 100%;
-      background: #9db1c3;
+      background: var(--color-series);
       border-radius: 0.25rem;
     }
-    .q5-bar.slowest { background: #e07831; }
-    .q5-bar.fastest { background: #2f6690; }
+    .q5-bar.slowest { background: var(--color-accent); }
+    .q5-bar.fastest { background: var(--color-primary); }
     .q5-value {
       text-align: right;
       font-size: 0.875rem;
@@ -446,7 +468,7 @@
     .q5-table-wrap {
       margin-top: 1.5rem;
       overflow-x: auto;
-      border: 1px solid #d8e0e8;
+      border: 1px solid var(--color-border);
       border-radius: 0.35rem;
     }
     .q5-table th,
@@ -471,16 +493,16 @@
     .q6-track {
       height: 1.4rem;
       overflow: hidden;
-      background: #edf2f7;
+      background: var(--color-track);
       border-radius: 0.25rem;
     }
     .q6-bar {
       height: 100%;
-      background: #9db1c3;
+      background: var(--color-series);
       border-radius: 0.25rem;
     }
-    .q6-bar.highest { background: #e07831; }
-    .q6-bar.lowest { background: #2f6690; }
+    .q6-bar.highest { background: var(--color-accent); }
+    .q6-bar.lowest { background: var(--color-primary); }
     .q6-value {
       text-align: right;
       font-size: 0.875rem;
@@ -489,7 +511,7 @@
     .q6-table-wrap {
       margin-top: 1.5rem;
       overflow-x: auto;
-      border: 1px solid #d8e0e8;
+      border: 1px solid var(--color-border);
       border-radius: 0.35rem;
     }
     .q6-table th,
@@ -508,12 +530,12 @@
       gap: 0.75rem;
       margin: 1rem 0;
       padding: 1rem;
-      background: white;
-      border: 1px solid #d8e0e8;
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
       border-radius: 0.5rem;
     }
     .q7-controls label {
-      color: #12355b;
+      color: var(--color-heading);
       font-weight: 700;
     }
     .q7-controls input {
@@ -521,20 +543,20 @@
       min-height: 2.75rem;
       box-sizing: border-box;
       padding: 0.55rem 0.7rem;
-      color: #1f2937;
-      background: white;
-      border: 1px solid #b9c6d2;
+      color: var(--color-text);
+      background: var(--color-control-surface);
+      border: 1px solid var(--color-control-border);
       border-radius: 0.35rem;
       font: inherit;
       font-variant-numeric: tabular-nums;
     }
     .q7-controls input:focus-visible {
-      outline: 3px solid rgb(47 102 144 / 35%);
+      outline: 3px solid var(--color-focus);
       outline-offset: 2px;
-      border-color: #2f6690;
+      border-color: var(--color-primary);
     }
     .q7-hint {
-      color: #52606d;
+      color: var(--color-axis);
       font-size: 0.85rem;
     }
     .q7-chart {
@@ -550,15 +572,15 @@
     .q7-track {
       height: 1.4rem;
       overflow: hidden;
-      background: #edf2f7;
+      background: var(--color-track);
       border-radius: 0.25rem;
     }
     .q7-bar {
       height: 100%;
-      background: #9db1c3;
+      background: var(--color-series);
       border-radius: 0.25rem;
     }
-    .q7-bar.lowest { background: #e07831; }
+    .q7-bar.lowest { background: var(--color-accent); }
     .q7-value {
       text-align: right;
       font-size: 0.875rem;
@@ -567,7 +589,7 @@
     .q7-table-wrap {
       margin-top: 1.5rem;
       overflow-x: auto;
-      border: 1px solid #d8e0e8;
+      border: 1px solid var(--color-border);
       border-radius: 0.35rem;
     }
     .q7-table th,
@@ -586,12 +608,12 @@
       gap: 0.75rem;
       margin: 1rem 0;
       padding: 1rem;
-      background: white;
-      border: 1px solid #d8e0e8;
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
       border-radius: 0.5rem;
     }
     .q8-controls label {
-      color: #12355b;
+      color: var(--color-heading);
       font-weight: 700;
     }
     .q8-controls input {
@@ -599,21 +621,21 @@
       min-height: 2.75rem;
       box-sizing: border-box;
       padding: 0.55rem 0.7rem;
-      color: #1f2937;
-      background: white;
-      border: 1px solid #b9c6d2;
+      color: var(--color-text);
+      background: var(--color-control-surface);
+      border: 1px solid var(--color-control-border);
       border-radius: 0.35rem;
       font: inherit;
       font-variant-numeric: tabular-nums;
     }
     .q8-controls input:focus-visible {
-      outline: 3px solid rgb(47 102 144 / 35%);
+      outline: 3px solid var(--color-focus);
       outline-offset: 2px;
-      border-color: #2f6690;
+      border-color: var(--color-primary);
     }
     .q8-hint {
       grid-column: 1 / -1;
-      color: #52606d;
+      color: var(--color-axis);
       font-size: 0.85rem;
     }
     .q8-chart {
@@ -629,15 +651,15 @@
     .q8-track {
       height: 1.4rem;
       overflow: hidden;
-      background: #edf2f7;
+      background: var(--color-track);
       border-radius: 0.25rem;
     }
     .q8-bar {
       height: 100%;
-      background: #9db1c3;
+      background: var(--color-series);
       border-radius: 0.25rem;
     }
-    .q8-bar.shortest { background: #e07831; }
+    .q8-bar.shortest { background: var(--color-accent); }
     .q8-value {
       text-align: right;
       font-size: 0.875rem;
@@ -646,7 +668,7 @@
     .q8-table-wrap {
       margin-top: 1.5rem;
       overflow-x: auto;
-      border: 1px solid #d8e0e8;
+      border: 1px solid var(--color-border);
       border-radius: 0.35rem;
     }
     .q8-table th,
@@ -664,8 +686,8 @@
       gap: 0.75rem;
       margin: 1rem 0;
       padding: 1rem;
-      background: white;
-      border: 1px solid #d8e0e8;
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
       border-radius: 0.5rem;
     }
     .q9-field {
@@ -673,7 +695,7 @@
       gap: 0.35rem;
     }
     .q9-field label {
-      color: #12355b;
+      color: var(--color-heading);
       font-weight: 700;
     }
     .q9-field select {
@@ -681,16 +703,16 @@
       min-height: 2.75rem;
       box-sizing: border-box;
       padding: 0.55rem 0.7rem;
-      color: #1f2937;
-      background: white;
-      border: 1px solid #b9c6d2;
+      color: var(--color-text);
+      background: var(--color-control-surface);
+      border: 1px solid var(--color-control-border);
       border-radius: 0.35rem;
       font: inherit;
     }
     .q9-field select:focus-visible {
-      outline: 3px solid rgb(47 102 144 / 35%);
+      outline: 3px solid var(--color-focus);
       outline-offset: 2px;
-      border-color: #2f6690;
+      border-color: var(--color-primary);
     }
     .q9-chart {
       width: 100%;
@@ -706,9 +728,9 @@
       width: 100%;
       box-sizing: border-box;
       height: auto;
-      border: 1px solid #d8e0e8;
+      border: 1px solid var(--color-border);
       border-radius: 0.35rem;
-      background: #e7f0f7;
+      background: var(--color-map-water);
     }
     .q9-map-dark {
       display: none;
@@ -720,8 +742,15 @@
       outline: none;
     }
     .q9-map-marker:focus-visible .q9-marker-visible {
-      stroke: #111827;
+      stroke: var(--color-map-focus);
       stroke-width: 4px;
+    }
+    .q9-map-marker .q9-marker-visible {
+      fill: var(--color-primary);
+      stroke: var(--color-map-marker-stroke);
+    }
+    .q9-map-marker[aria-pressed="true"] .q9-marker-visible {
+      fill: var(--color-accent);
     }
     .q9-map-controls {
       display: flex;
@@ -731,15 +760,15 @@
     }
     .q9-map-controls button {
       padding: 0.45rem 0.7rem;
-      border: 1px solid #b9c6d2;
+      border: 1px solid var(--color-control-border);
       border-radius: 0.35rem;
-      background: white;
-      color: #12355b;
+      background: var(--color-control-surface);
+      color: var(--color-heading);
       font: inherit;
       cursor: pointer;
     }
     .q9-map-controls button:focus-visible {
-      outline: 3px solid rgb(47 102 144 / 35%);
+      outline: 3px solid var(--color-focus);
       outline-offset: 2px;
     }
     .q9-map-controls button:disabled {
@@ -758,8 +787,8 @@
       gap: 0.75rem;
       margin: 1rem 0;
       padding: 1rem;
-      background: white;
-      border: 1px solid #d8e0e8;
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
       border-radius: 0.5rem;
     }
     .q10-field {
@@ -767,7 +796,7 @@
       gap: 0.35rem;
     }
     .q10-field label {
-      color: #12355b;
+      color: var(--color-heading);
       font-weight: 700;
     }
     .q10-field select,
@@ -776,22 +805,22 @@
       min-height: 2.75rem;
       box-sizing: border-box;
       padding: 0.55rem 0.7rem;
-      color: #1f2937;
-      background: white;
-      border: 1px solid #b9c6d2;
+      color: var(--color-text);
+      background: var(--color-control-surface);
+      border: 1px solid var(--color-control-border);
       border-radius: 0.35rem;
       font: inherit;
       font-variant-numeric: tabular-nums;
     }
     .q10-field select:focus-visible,
     .q10-field input:focus-visible {
-      outline: 3px solid rgb(47 102 144 / 35%);
+      outline: 3px solid var(--color-focus);
       outline-offset: 2px;
-      border-color: #2f6690;
+      border-color: var(--color-primary);
     }
     .q10-hint {
       margin: -0.5rem 0 1rem;
-      color: #52606d;
+      color: var(--color-axis);
       font-size: 0.85rem;
     }
     .q10-chart {
@@ -803,13 +832,41 @@
       width: 100%;
       height: auto;
     }
+    .chart-gridline {
+      stroke: var(--color-border);
+    }
+    .chart-axis-line {
+      stroke: var(--color-axis);
+    }
+    .chart-axis-label {
+      fill: var(--color-axis);
+    }
+    .q9-series-line {
+      stroke: var(--color-primary);
+    }
+    .q9-month-point {
+      fill: var(--color-primary);
+      stroke: var(--color-surface);
+    }
+    .q9-month-point.is-peak {
+      fill: var(--color-accent);
+    }
+    .q10-bin {
+      fill: var(--color-primary);
+    }
+    .q10-median-line {
+      stroke: var(--color-accent);
+    }
+    .q10-median-label {
+      fill: var(--color-accent-label);
+    }
     :is(.q9-chart, .q10-chart):focus-visible {
-      outline: 3px solid #2f6690;
+      outline: 3px solid var(--color-focus);
       outline-offset: 2px;
     }
-    #q10-chart svg [fill="#a84d14"] {
+    #q10-chart svg .q10-median-label {
       paint-order: stroke;
-      stroke: white;
+      stroke: var(--color-surface);
       stroke-width: 4px;
       stroke-linejoin: round;
     }
@@ -820,7 +877,7 @@
     }
     caption {
       padding: 1rem;
-      color: #52606d;
+      color: var(--color-axis);
       font-size: 0.875rem;
       line-height: 1.5;
       text-align: left;
@@ -828,11 +885,11 @@
     }
     th, td {
       padding: 0.8rem 1rem;
-      border-bottom: 1px solid #e8edf2;
+      border-bottom: 1px solid var(--color-border);
     }
     th {
-      color: #12355b;
-      background: #f0f4f8;
+      color: var(--color-heading);
+      background: var(--color-header-background);
       font-size: 0.9rem;
       font-weight: 600;
       letter-spacing: 0.02em;
@@ -957,8 +1014,8 @@
         grid-template-columns: repeat(2, minmax(0, 1fr));
         margin-bottom: 0.5rem;
         padding: 0.4rem;
-        background: white;
-        border: 1px solid #d8e0e8;
+        background: var(--color-surface);
+        border: 1px solid var(--color-border);
         border-radius: 0.35rem;
       }
       .q3-table tbody td {
@@ -972,11 +1029,11 @@
       }
       .q3-table tbody td:first-child {
         grid-column: 1 / -1;
-        color: #12355b;
+        color: var(--color-heading);
         font-weight: 700;
       }
       .q3-table tbody td::before {
-        color: #52606d;
+        color: var(--color-axis);
         content: attr(data-label);
         font-size: 0.68rem;
         font-weight: 400;
@@ -1003,8 +1060,8 @@
         grid-template-columns: repeat(2, minmax(0, 1fr));
         margin-bottom: 0.5rem;
         padding: 0.4rem;
-        background: white;
-        border: 1px solid #d8e0e8;
+        background: var(--color-surface);
+        border: 1px solid var(--color-border);
         border-radius: 0.35rem;
       }
       .q4-table tbody td {
@@ -1018,11 +1075,11 @@
       }
       .q4-table tbody td:first-child {
         grid-column: 1 / -1;
-        color: #12355b;
+        color: var(--color-heading);
         font-weight: 700;
       }
       .q4-table tbody td::before {
-        color: #52606d;
+        color: var(--color-axis);
         content: attr(data-label);
         font-size: 0.68rem;
         font-weight: 400;
@@ -1049,8 +1106,8 @@
         grid-template-columns: repeat(2, minmax(0, 1fr));
         margin-bottom: 0.5rem;
         padding: 0.4rem;
-        background: white;
-        border: 1px solid #d8e0e8;
+        background: var(--color-surface);
+        border: 1px solid var(--color-border);
         border-radius: 0.35rem;
       }
       .q5-table tbody td {
@@ -1064,11 +1121,11 @@
       }
       .q5-table tbody td:first-child {
         grid-column: 1 / -1;
-        color: #12355b;
+        color: var(--color-heading);
         font-weight: 700;
       }
       .q5-table tbody td::before {
-        color: #52606d;
+        color: var(--color-axis);
         content: attr(data-label);
         font-size: 0.68rem;
         font-weight: 400;
@@ -1095,8 +1152,8 @@
         grid-template-columns: repeat(2, minmax(0, 1fr));
         margin-bottom: 0.5rem;
         padding: 0.4rem;
-        background: white;
-        border: 1px solid #d8e0e8;
+        background: var(--color-surface);
+        border: 1px solid var(--color-border);
         border-radius: 0.35rem;
       }
       .q6-table tbody td {
@@ -1110,11 +1167,11 @@
       }
       .q6-table tbody td:first-child {
         grid-column: 1 / -1;
-        color: #12355b;
+        color: var(--color-heading);
         font-weight: 700;
       }
       .q6-table tbody td::before {
-        color: #52606d;
+        color: var(--color-axis);
         content: attr(data-label);
         font-size: 0.68rem;
         font-weight: 400;
@@ -1141,8 +1198,8 @@
         grid-template-columns: repeat(2, minmax(0, 1fr));
         margin-bottom: 0.5rem;
         padding: 0.4rem;
-        background: white;
-        border: 1px solid #d8e0e8;
+        background: var(--color-surface);
+        border: 1px solid var(--color-border);
         border-radius: 0.35rem;
       }
       .q7-table tbody td {
@@ -1156,11 +1213,11 @@
       }
       .q7-table tbody td:first-child {
         grid-column: 1 / -1;
-        color: #12355b;
+        color: var(--color-heading);
         font-weight: 700;
       }
       .q7-table tbody td::before {
-        color: #52606d;
+        color: var(--color-axis);
         content: attr(data-label);
         font-size: 0.68rem;
         font-weight: 400;
@@ -1187,8 +1244,8 @@
         grid-template-columns: repeat(2, minmax(0, 1fr));
         margin-bottom: 0.5rem;
         padding: 0.4rem;
-        background: white;
-        border: 1px solid #d8e0e8;
+        background: var(--color-surface);
+        border: 1px solid var(--color-border);
         border-radius: 0.35rem;
       }
       .q8-table tbody td {
@@ -1202,11 +1259,11 @@
       }
       .q8-table tbody td:first-child {
         grid-column: 1 / -1;
-        color: #12355b;
+        color: var(--color-heading);
         font-weight: 700;
       }
       .q8-table tbody td::before {
-        color: #52606d;
+        color: var(--color-axis);
         content: attr(data-label);
         font-size: 0.68rem;
         font-weight: 400;
@@ -1229,15 +1286,33 @@
     }
     :root[data-theme="dark"] {
       color-scheme: dark;
-      color: #e4ecf4;
-      background: #101923;
+      --color-primary: #82c5ec;
+      --color-accent: #ffb678;
+      --color-series: #71889d;
+      --color-track: #34495c;
+      --color-axis: #bdcbd8;
+      --color-border: #43596e;
+      --color-control-border: #71889d;
+      --color-surface: #1b2a39;
+      --color-control-surface: #263a4d;
+      --color-header-background: #293d50;
+      --color-text: #e4ecf4;
+      --color-heading: #d3e7fb;
+      --color-background: #101923;
+      --color-map-water: #101923;
+      --color-map-marker-stroke: #101923;
+      --color-map-focus: #fff;
+      --color-accent-label: #ffb678;
+      --color-focus: #8ccfff;
+      color: var(--color-text);
+      background: var(--color-background);
     }
     :root[data-theme="dark"] :is(h1, .question-title, .answer strong, .chart-card h3, th,
       .q7-controls label, .q8-controls label, .q9-field label, .q10-field label,
       .q3-table tbody td:first-child, .q4-table tbody td:first-child,
       .q5-table tbody td:first-child, .q6-table tbody td:first-child,
       .q7-table tbody td:first-child, .q8-table tbody td:first-child) {
-      color: #d3e7fb;
+      color: var(--color-heading);
     }
     :root[data-theme="dark"] :is(.chart-card p, caption, footer, .status, .q7-hint,
       .q8-hint, .q10-hint, .q3-axis-labels, .q4-axis-labels, .q3-legend),
@@ -1247,7 +1322,7 @@
     :root[data-theme="dark"] .q6-table tbody td::before,
     :root[data-theme="dark"] .q7-table tbody td::before,
     :root[data-theme="dark"] .q8-table tbody td::before {
-      color: #bdcbd8;
+      color: var(--color-axis);
     }
     :root[data-theme="dark"] .error {
       color: #ffaba3;
@@ -1258,89 +1333,57 @@
     :root[data-theme="dark"] :is(.table-wrap, .chart-card, .q7-controls, .q8-controls,
       .q9-controls, .q10-controls, .q3-table tbody tr, .q4-table tbody tr,
       .q5-table tbody tr, .q6-table tbody tr, .q7-table tbody tr, .q8-table tbody tr) {
-      background: #1b2a39;
-      border-color: #43596e;
+      background: var(--color-surface);
+      border-color: var(--color-border);
     }
     :root[data-theme="dark"] :is(.q2-table-wrap, .q3-table-wrap, .q4-table-wrap,
       .q5-table-wrap, .q6-table-wrap, .q7-table-wrap, .q8-table-wrap, .q9-map) {
-      border-color: #43596e;
+      border-color: var(--color-border);
     }
     :root[data-theme="dark"] :is(.theme-toggle, .q9-map-controls button,
       .q7-controls input, .q8-controls input, .q9-field select,
       .q10-field select, .q10-field input) {
-      color: #e4ecf4;
-      background: #263a4d;
-      border-color: #71889d;
+      color: var(--color-text);
+      background: var(--color-control-surface);
+      border-color: var(--color-control-border);
     }
     :root[data-theme="dark"] :is(button, input, select):focus-visible {
-      outline: 3px solid #8ccfff;
+      outline: 3px solid var(--color-focus);
       outline-offset: 2px;
     }
     :root[data-theme="dark"] :is(.q9-chart, .q10-chart):focus-visible {
-      outline-color: #8ccfff;
+      outline-color: var(--color-focus);
     }
     :root[data-theme="dark"] .note {
-      color: #e4ecf4;
-      background: #213b50;
-      border-color: #87c6ee;
+      color: var(--color-text);
+      background: var(--color-control-surface);
+      border-color: var(--color-primary);
     }
     :root[data-theme="dark"] th {
-      background: #293d50;
+      background: var(--color-header-background);
     }
     :root[data-theme="dark"] :is(th, td) {
-      border-color: #43596e;
+      border-color: var(--color-border);
     }
     :root[data-theme="dark"] :is(.bar-track, .q2-bar-track, .q3-rank-track,
       .q4-track, .q5-track, .q6-track, .q7-track, .q8-track) {
-      background: #34495c;
+      background: var(--color-track);
     }
     :root[data-theme="dark"] :is(.q3-rank-track, .q4-track)::before {
-      background: #bdcbd8;
+      background: var(--color-axis);
     }
     :root[data-theme="dark"] :is(.q3-rank-change.improved, .q3-legend .improved,
       .q4-bar.decrease, .q5-bar.fastest, .q6-bar.lowest) {
-      background: #82c5ec;
+      background: var(--color-primary);
     }
     :root[data-theme="dark"] :is(.q3-rank-change.unchanged, .q3-legend .unchanged) {
-      background: #aebdcb;
+      background: var(--color-series);
     }
     :root[data-theme="dark"] .q9-map-light {
       display: none;
     }
     :root[data-theme="dark"] .q9-map-dark {
       display: inline;
-    }
-    :root[data-theme="dark"] .q9-map-marker .q9-marker-visible {
-      fill: #82c5ec;
-      stroke: #101923;
-    }
-    :root[data-theme="dark"] .q9-map-marker[aria-pressed="true"] .q9-marker-visible {
-      fill: #ffb678;
-    }
-    :root[data-theme="dark"] .q9-map-marker:focus-visible .q9-marker-visible {
-      stroke: #fff;
-    }
-    :root[data-theme="dark"] :is(#q9-chart, #q10-chart) svg [fill="#52606d"] {
-      fill: #bdcbd8;
-    }
-    :root[data-theme="dark"] :is(#q9-chart, #q10-chart) svg [stroke="#52606d"] {
-      stroke: #bdcbd8;
-    }
-    :root[data-theme="dark"] :is(#q9-chart, #q10-chart) svg [stroke="#d8e0e8"] {
-      stroke: #526a7f;
-    }
-    :root[data-theme="dark"] :is(#q9-chart, #q10-chart) svg [fill="#2f6690"] {
-      fill: #82c5ec;
-    }
-    :root[data-theme="dark"] #q9-chart svg [stroke="#2f6690"] {
-      stroke: #82c5ec;
-    }
-    :root[data-theme="dark"] #q9-chart svg [stroke="white"] {
-      stroke: #1b2a39;
-    }
-    :root[data-theme="dark"] #q10-chart svg [fill="#a84d14"] {
-      fill: #ffb678;
-      stroke: #1b2a39;
     }
     @media (max-width: 800px) {
       :is(.city-results-table, .q2-table, .insights-table) {
@@ -1357,8 +1400,8 @@
         grid-template-columns: repeat(2, minmax(0, 1fr));
         margin: 0.5rem;
         padding: 0.4rem;
-        background: white;
-        border: 1px solid #d8e0e8;
+        background: var(--color-surface);
+        border: 1px solid var(--color-border);
         border-radius: 0.35rem;
       }
       :is(.city-results-table, .q2-table, .insights-table) tbody td {
@@ -1373,11 +1416,11 @@
       }
       :is(.city-results-table, .q2-table, .insights-table) tbody td:first-child {
         grid-column: 1 / -1;
-        color: #12355b;
+        color: var(--color-heading);
         font-weight: 700;
       }
       :is(.city-results-table, .q2-table, .insights-table) tbody td::before {
-        color: #52606d;
+        color: var(--color-axis);
         content: attr(data-label);
         font-size: 0.68rem;
         font-weight: 400;
@@ -1472,7 +1515,7 @@
       <p class="note"><strong>Price rule:</strong> Include sales from $10,000 through $5,000,000, inclusive. Every median below is calculated from the CSV using this scope.</p>
       <section class="chart-card" aria-labelledby="q1-chart-title">
         <h3 id="q1-chart-title">Median Sale Price by City</h3>
-        <p>Valid-price sales from $10,000 to $5,000,000, inclusive. Davis, CA is highlighted.</p>
+        <p>Valid-price sales from $10,000 to $5,000,000, inclusive. The city or cities with the highest median are highlighted.</p>
         <div class="q1-chart" id="q1-chart" role="img" aria-label="Bar chart of median sale price by city">
           <p class="status">Loading chart…</p>
         </div>
@@ -2098,8 +2141,9 @@
         }))
         .sort((a, b) => a.city.localeCompare(b.city));
 
-      const highest = cities.reduce((best, group) => group.median > best.median ? group : best, cities[0]);
-      answerValue.textContent = `${highest.city}, ${highest.state} — ${formatCurrency(highest.median)}`;
+      const highestMedian = Math.max(...cities.map((group) => group.median));
+      const highestCities = cities.filter((group) => group.median === highestMedian);
+      answerValue.textContent = `${highestCities.map((group) => `${group.city}, ${group.state}`).join(" and ")} — ${formatCurrency(highestMedian)}`;
 
       results.replaceChildren(...cities.map((group) => {
         const row = document.createElement("tr");
@@ -2117,15 +2161,15 @@
         return row;
       }));
       applyTableSort(results);
-      const maxMedian = Math.max(...cities.map((group) => group.median));
+      const maxMedian = highestMedian;
       const chartRows = [...cities]
         .sort((a, b) => b.median - a.median)
         .map((group) => {
           const row = document.createElement("div");
-          const isHighest = group.city === highest.city && group.state === highest.state;
+          const isHighest = highestCities.some((city) => city.city === group.city && city.state === group.state);
           row.className = "bar-row";
           row.innerHTML = `
-            <span class="bar-label">${group.city}, ${group.state}</span>
+            <span class="bar-label${isHighest ? " answer-highlight" : ""}">${group.city}, ${group.state}</span>
             <span class="bar-track" aria-hidden="true">
               <span class="bar-fill${isHighest ? " highest" : ""}" style="display:block;width:${(group.median / maxMedian * 100).toFixed(2)}%"></span>
             </span>
@@ -2521,10 +2565,10 @@
           };
         });
         const withSales = cityResults.filter((city) => city.sales > 0);
+        const lowestMedian = withSales.length ? Math.min(...withSales.map((city) => city.median)) : null;
         if (!withSales.length) {
           q7Answer.textContent = `No valid-price sales with exactly ${bedroomCount} bedrooms were found.`;
         } else {
-          const lowestMedian = Math.min(...withSales.map((city) => city.median));
           const lowestCities = withSales.filter((city) => city.median === lowestMedian);
           const lowestNames = lowestCities.map((city) => `${city.city}, ${city.state}`);
           const namesText = lowestNames.length > 1
@@ -2568,14 +2612,14 @@
           .map((city) => {
             const row = document.createElement("div");
             row.className = "q7-bar-row";
+            const isLowest = city.median !== null && city.median === lowestMedian;
             const label = document.createElement("span");
-            label.className = "bar-label";
+            label.className = `bar-label${isLowest ? " answer-highlight" : ""}`;
             label.textContent = `${city.city}, ${city.state}`;
             const track = document.createElement("span");
             track.className = "q7-track";
             track.setAttribute("aria-hidden", "true");
             const bar = document.createElement("span");
-            const isLowest = city.median !== null && city.median === Math.min(...withSales.map((item) => item.median));
             bar.className = `q7-bar${isLowest ? " lowest" : ""}`;
             bar.style.display = "block";
             bar.style.width = city.median === null || highestMedian === 0
@@ -2672,14 +2716,14 @@
         q8Chart.replaceChildren(...orderedCities.map((city) => {
           const row = document.createElement("div");
           row.className = "q8-bar-row";
+          const isShortest = city.medianDays !== null && city.medianDays === shortestDays;
           const label = document.createElement("span");
-          label.className = "bar-label";
+          label.className = `bar-label${isShortest ? " answer-highlight" : ""}`;
           label.textContent = `${city.city}, ${city.state}`;
           const track = document.createElement("span");
           track.className = "q8-track";
           track.setAttribute("aria-hidden", "true");
           const bar = document.createElement("span");
-          const isShortest = city.medianDays !== null && city.medianDays === shortestDays;
           bar.className = `q8-bar${isShortest ? " shortest" : ""}`;
           bar.style.display = "block";
           bar.style.width = city.medianDays === null || longestDays === 0
@@ -2761,7 +2805,6 @@
         hitArea.setAttribute("fill", "transparent");
         const dot = document.createElementNS(q9SvgNamespace, "circle");
         dot.classList.add("q9-marker-visible");
-        dot.setAttribute("stroke", "#12355b");
         dot.setAttribute("vector-effect", "non-scaling-stroke");
         marker.append(title, hitArea, dot);
         const selectCity = () => {
@@ -2793,7 +2836,6 @@
           marker.setAttribute("tabindex", x >= left && x <= left + width && y >= top && y <= top + height ? "0" : "-1");
           dot.setAttribute("r", String((isSelected ? 8 : 6) * markerScale / q9MapZoom));
           dot.setAttribute("stroke-width", "2");
-          dot.setAttribute("fill", isSelected ? "#e07831" : "#2f6690");
           hitArea.setAttribute("r", String(12 * markerScale / q9MapZoom));
           if (isSelected && marker !== q9MapMarkers.lastElementChild) {
             const hadFocus = document.activeElement === marker;
@@ -2888,13 +2930,13 @@
               y1: y,
               x2: plot.right,
               y2: y,
-              stroke: "#d8e0e8",
+              class: "chart-gridline",
               "stroke-width": "1"
             }),
             addSvgElement("text", {
               x: plot.left - 10,
               y: y + 4,
-              fill: "#52606d",
+              class: "chart-axis-label",
               "font-size": "13",
               "text-anchor": "end"
             }, tick.toLocaleString("en-US"))
@@ -2907,7 +2949,7 @@
             y1: plot.top,
             x2: plot.left,
             y2: plot.bottom,
-            stroke: "#52606d",
+            class: "chart-axis-line",
             "stroke-width": "1.5"
           }),
           addSvgElement("line", {
@@ -2915,13 +2957,13 @@
             y1: plot.bottom,
             x2: plot.right,
             y2: plot.bottom,
-            stroke: "#52606d",
+            class: "chart-axis-line",
             "stroke-width": "1.5"
           }),
           addSvgElement("text", {
             x: compactCharts.matches ? plot.left : 18,
             y: compactCharts.matches ? 16 : (plot.top + plot.bottom) / 2,
-            fill: "#52606d",
+            class: "chart-axis-label",
             "font-size": "14",
             "text-anchor": compactCharts.matches ? "start" : "middle",
             ...(compactCharts.matches ? {} : { transform: `rotate(-90 18 ${(plot.top + plot.bottom) / 2})` })
@@ -2929,7 +2971,7 @@
           addSvgElement("text", {
             x: (plot.left + plot.right) / 2,
             y: 380,
-            fill: "#52606d",
+            class: "chart-axis-label",
             "font-size": "14",
             "text-anchor": "middle"
           }, "Month")
@@ -2939,7 +2981,7 @@
         svg.append(addSvgElement("polyline", {
           points: points.join(" "),
           fill: "none",
-          stroke: "#2f6690",
+          class: "q9-series-line",
           "stroke-width": "3",
           "stroke-linecap": "round",
           "stroke-linejoin": "round"
@@ -2950,8 +2992,7 @@
             cx: xPosition(index),
             cy: yPosition(count),
             r: count === mostSales ? "6" : "4",
-            fill: count === mostSales ? "#e07831" : "#2f6690",
-            stroke: "white",
+            class: `q9-month-point${count === mostSales ? " is-peak" : ""}`,
             "stroke-width": "2"
           });
           circle.append(addSvgElement("title", {}, `${q9Months[index]}: ${count.toLocaleString("en-US")} sales`));
@@ -2960,7 +3001,7 @@
           svg.append(addSvgElement("text", {
             x: monthX,
             y: plot.bottom + (compactCharts.matches ? 14 : 22),
-            fill: "#52606d",
+            class: "chart-axis-label",
             "font-size": "12",
             "text-anchor": compactCharts.matches ? "end" : "middle",
             ...(compactCharts.matches ? { transform: `rotate(-55 ${monthX} ${plot.bottom + 14})` } : {})
@@ -3073,13 +3114,13 @@
               y1: y,
               x2: plot.right,
               y2: y,
-              stroke: "#d8e0e8",
+              class: "chart-gridline",
               "stroke-width": "1"
             }),
             addSvgElement("text", {
               x: plot.left - 10,
               y: y + 4,
-              fill: "#52606d",
+              class: "chart-axis-label",
               "font-size": "13",
               "text-anchor": "end"
             }, tick.toLocaleString("en-US"))
@@ -3092,7 +3133,7 @@
             y1: plot.top,
             x2: plot.left,
             y2: plot.bottom,
-            stroke: "#52606d",
+            class: "chart-axis-line",
             "stroke-width": "1.5"
           }),
           addSvgElement("line", {
@@ -3100,13 +3141,13 @@
             y1: plot.bottom,
             x2: plot.right,
             y2: plot.bottom,
-            stroke: "#52606d",
+            class: "chart-axis-line",
             "stroke-width": "1.5"
           }),
           addSvgElement("text", {
             x: compactCharts.matches ? plot.left : 18,
             y: compactCharts.matches ? 18 : (plot.top + plot.bottom) / 2,
-            fill: "#52606d",
+            class: "chart-axis-label",
             "font-size": "14",
             "text-anchor": compactCharts.matches ? "start" : "middle",
             ...(compactCharts.matches ? {} : { transform: `rotate(-90 18 ${(plot.top + plot.bottom) / 2})` })
@@ -3114,7 +3155,7 @@
           addSvgElement("text", {
             x: (plot.left + plot.right) / 2,
             y: 380,
-            fill: "#52606d",
+            class: "chart-axis-label",
             "font-size": "14",
             "text-anchor": "middle"
           }, "Distance to campus (miles)")
@@ -3127,7 +3168,7 @@
             y: yPosition(count),
             width: Math.max(1, barWidth - 4),
             height: Math.max(0, plot.bottom - yPosition(count)),
-            fill: "#2f6690",
+            class: "q10-bin",
             rx: "2"
           });
           bar.append(addSvgElement("title", {}, `${index}–${index + 1} miles: ${count.toLocaleString("en-US")} ${count === 1 ? "sale" : "sales"}`));
@@ -3145,13 +3186,13 @@
               y1: plot.bottom,
               x2: x,
               y2: plot.bottom + 5,
-              stroke: "#52606d",
+              class: "chart-axis-line",
               "stroke-width": "1"
             }),
             addSvgElement("text", {
               x,
               y: plot.bottom + 21,
-              fill: "#52606d",
+              class: "chart-axis-label",
               "font-size": "12",
               "text-anchor": "middle"
             }, String(tick))
@@ -3165,14 +3206,14 @@
             y1: plot.top,
             x2: medianX,
             y2: plot.bottom,
-            stroke: "#e07831",
+            class: "q10-median-line",
             "stroke-width": "2.5",
             "stroke-dasharray": "6 4"
           }),
           addSvgElement("text", {
             x: medianX < (plot.left + plot.right) / 2 ? medianX + 5 : medianX - 5,
             y: plot.top + 16,
-            fill: "#a84d14",
+            class: "q10-median-label",
             "font-size": "13",
             "font-weight": "700",
             "text-anchor": medianX < (plot.left + plot.right) / 2 ? "start" : "end"
