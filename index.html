@@ -877,6 +877,18 @@
       outline-offset: 2px;
       border-color: var(--color-primary);
     }
+    .q10-distance {
+      grid-column: 1 / -1;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.9rem;
+    }
+    .q10-distance .q10-field input[type="range"] {
+      padding: 0;
+      border: 0;
+      background: transparent;
+      accent-color: var(--color-primary);
+    }
     .q10-hint {
       margin: -0.5rem 0 1rem;
       color: var(--color-axis);
@@ -1028,6 +1040,9 @@
       .q10-controls {
         grid-template-columns: minmax(0, 1fr);
         gap: 0.65rem;
+      }
+      .q10-distance {
+        grid-template-columns: minmax(0, 1fr);
       }
       .q8-bar-row {
         grid-template-columns: minmax(6.5rem, 8rem) minmax(0, 1fr) 4rem;
@@ -1420,6 +1435,9 @@
       color: var(--color-text);
       background: var(--color-control-surface);
       border-color: var(--color-control-border);
+    }
+    :root[data-theme="dark"] .q10-distance .q10-field input[type="range"] {
+      background: transparent;
     }
     :root[data-theme="dark"] :is(button, input, select):focus-visible {
       outline: 3px solid var(--color-focus);
@@ -1847,7 +1865,7 @@
     </section>
 
     <section class="question-section" aria-labelledby="q10-title">
-      <h2 class="question-title" id="q10-title">Question 10: For a selected campus area, maximum budget, minimum number of bedrooms, and home-feature filters, what is the median distance to campus (miles_to_campus), and how many sales meet the conditions?</h2>
+      <h2 class="question-title" id="q10-title">Question 10: For a selected campus area, maximum budget, minimum number of bedrooms, distance range, and home-feature filters, what is the median distance to campus (miles_to_campus), and how many sales meet the conditions?</h2>
       <div class="q10-controls">
         <div class="q10-field">
           <label for="q10-campus">Campus area</label>
@@ -1888,8 +1906,20 @@
             <option value="unknown">Unknown</option>
           </select>
         </div>
+        <div class="q10-distance">
+          <div class="q10-field">
+            <label for="q10-distance-min">Minimum distance to campus (miles)</label>
+            <input id="q10-distance-min" type="number" min="0" step="any" value="0" inputmode="decimal" aria-describedby="q10-hint">
+            <input id="q10-distance-min-slider" type="range" min="0" max="0" step="any" value="0" aria-label="Minimum distance to campus slider (miles)" aria-describedby="q10-hint" disabled>
+          </div>
+          <div class="q10-field">
+            <label for="q10-distance-max">Maximum distance to campus (miles)</label>
+            <input id="q10-distance-max" type="number" min="0" step="any" inputmode="decimal" aria-describedby="q10-hint">
+            <input id="q10-distance-max-slider" type="range" min="0" max="0" step="any" value="0" aria-label="Maximum distance to campus slider (miles)" aria-describedby="q10-hint" disabled>
+          </div>
+        </div>
       </div>
-      <p class="q10-hint" id="q10-hint">Budget limits include the endpoint and are capped at $5,000,000. Only valid-price sales from $10,000 to $5,000,000 are counted; bedroom minimums are inclusive. Blank feature values are unknown, not no.</p>
+      <p class="q10-hint" id="q10-hint">Budget limits include the endpoint and are capped at $5,000,000. Only valid-price sales from $10,000 to $5,000,000 are counted; bedroom and distance bounds are inclusive. Drag the distance sliders or type exact values. Blank feature values are unknown, not no.</p>
       <p class="answer"><strong>Answer:</strong> <span id="q10-answer">Calculating campus distances…</span></p>
       <section class="chart-card" aria-labelledby="q10-chart-title">
         <h3 id="q10-chart-title">Distance to Campus for Qualifying Sales</h3>
@@ -2003,6 +2033,10 @@
     const q10Campus = document.querySelector("#q10-campus");
     const q10Budget = document.querySelector("#q10-budget");
     const q10Bedrooms = document.querySelector("#q10-bedrooms");
+    const q10DistanceMin = document.querySelector("#q10-distance-min");
+    const q10DistanceMax = document.querySelector("#q10-distance-max");
+    const q10DistanceMinSlider = document.querySelector("#q10-distance-min-slider");
+    const q10DistanceMaxSlider = document.querySelector("#q10-distance-max-slider");
     const q10Garage = document.querySelector("#q10-garage");
     const q10Basement = document.querySelector("#q10-basement");
     const q10Fireplace = document.querySelector("#q10-fireplace");
@@ -2042,6 +2076,8 @@
         q10Campus: q10Campus.value,
         q10Budget: q10Budget.value,
         q10Bedrooms: q10Bedrooms.value,
+        q10DistanceMin: q10DistanceMin.value,
+        q10DistanceMax: q10DistanceMax.value,
         compareCityA: comparisonCityA.value,
         compareCityB: comparisonCityB.value,
         ...Object.fromEntries(q10HomeFeatureFilters.map(({ input, parameter }) => [parameter, input.value]))
@@ -3262,11 +3298,34 @@
         q10Campus.value = q10CampusOptions[0].campus;
       }
 
+      const maximumRecordedDistance = Math.max(0, ...[...byCampusDistance.values()]
+        .flatMap((sales) => sales.map((sale) => sale.distance)));
+      q10DistanceMin.value = initialFilterParams.get("q10DistanceMin") ?? "0";
+      q10DistanceMax.value = initialFilterParams.get("q10DistanceMax") ?? String(maximumRecordedDistance);
+
+      function syncDistanceSliders() {
+        const bounds = [q10DistanceMin, q10DistanceMax].map((input) =>
+          input.value !== "" && Number.isFinite(Number(input.value)) && Number(input.value) >= 0
+            ? Number(input.value) : null
+        );
+        const sliderMax = Math.max(maximumRecordedDistance, ...bounds.filter((value) => value !== null));
+        [q10DistanceMinSlider, q10DistanceMaxSlider].forEach((slider, index) => {
+          slider.max = String(sliderMax);
+          slider.disabled = bounds[index] === null;
+          if (bounds[index] !== null) slider.value = String(bounds[index]);
+        });
+      }
+      syncDistanceSliders();
+
       function renderQ10() {
         const rawBudget = q10Budget.value;
         const enteredBudget = Number(rawBudget);
         const rawBedrooms = q10Bedrooms.value;
         const minimumBedrooms = Number(rawBedrooms);
+        const rawDistanceMin = q10DistanceMin.value;
+        const rawDistanceMax = q10DistanceMax.value;
+        const distanceMin = Number(rawDistanceMin);
+        const distanceMax = Number(rawDistanceMax);
         if (
           !q10Campus.value ||
           rawBudget === "" ||
@@ -3274,9 +3333,12 @@
           enteredBudget < 0 ||
           rawBedrooms === "" ||
           !Number.isInteger(minimumBedrooms) ||
-          minimumBedrooms < 0
+          minimumBedrooms < 0 ||
+          rawDistanceMin === "" || rawDistanceMax === "" ||
+          !Number.isFinite(distanceMin) || !Number.isFinite(distanceMax) ||
+          distanceMin < 0 || distanceMax < 0 || distanceMin > distanceMax
         ) {
-          q10Answer.textContent = "Select a campus and enter a non-negative budget and whole-number bedroom minimum.";
+          q10Answer.textContent = "Select a campus and enter a non-negative budget, whole-number bedroom minimum, and valid distance range (minimum at most maximum).";
           q10ChartSubtitle.textContent = "Enter valid filters to see the distance distribution.";
           q10Chart.replaceChildren();
           return;
@@ -3290,27 +3352,28 @@
           ? ` Selected home-feature filters: ${selectedFeatureFilters.join(", ")}.`
           : "";
         const matchingSales = (byCampusDistance.get(q10Campus.value) ?? [])
-          .filter((sale) => sale.price <= maximumBudget && sale.beds >= minimumBedrooms)
+          .filter((sale) => sale.price <= maximumBudget && sale.beds >= minimumBedrooms &&
+            sale.distance >= distanceMin && sale.distance <= distanceMax)
           .filter((sale) => q10HomeFeatureFilters.every(({ input, column }) =>
             input.value === "any" || sale.homeFeatures[column] === input.value
           ));
         const distances = matchingSales.map((sale) => sale.distance).sort((a, b) => a - b);
         const campus = q10Campus.value;
         if (!matchingSales.length) {
-          q10Answer.textContent = `No valid-price sales for ${campus} match the selected budget, bedroom, and home-feature filters.${featureDescription}`;
+          q10Answer.textContent = `No valid-price sales for ${campus} match the selected budget, bedroom, distance, and home-feature filters.${featureDescription}`;
           q10Chart.replaceChildren();
           const emptyMessage = document.createElement("p");
           emptyMessage.className = "status";
           emptyMessage.textContent = "No qualifying sales match these filters.";
           q10Chart.append(emptyMessage);
-          q10ChartSubtitle.textContent = `No sales meet the selected campus, budget, bedroom, and home-feature conditions.${featureDescription}`;
+          q10ChartSubtitle.textContent = `No sales meet the selected campus, budget, bedroom, distance, and home-feature conditions.${featureDescription}`;
           return;
         }
 
         const medianDistance = median(distances);
         const saleCountLabel = matchingSales.length.toLocaleString("en-US");
         const saleNoun = matchingSales.length === 1 ? "sale" : "sales";
-        q10Answer.textContent = `For ${campus} homes priced at or below ${formatCurrency(maximumBudget)} with at least ${minimumBedrooms} bedrooms, the median distance to campus is ${medianDistance.toFixed(2)} miles (${saleCountLabel} ${saleNoun}).${featureDescription}`;
+        q10Answer.textContent = `For ${campus} homes priced at or below ${formatCurrency(maximumBudget)} with at least ${minimumBedrooms} bedrooms and ${rawDistanceMin}–${rawDistanceMax} miles from campus, the median distance to campus is ${medianDistance.toFixed(2)} miles (${saleCountLabel} ${saleNoun}).${featureDescription}`;
         q10ChartSubtitle.textContent = `One-mile distance intervals for ${saleCountLabel} qualifying ${saleNoun}; the dashed line marks the ${medianDistance.toFixed(2)}-mile median.${featureDescription}`;
 
         const svgNamespace = "http://www.w3.org/2000/svg";
@@ -3467,6 +3530,20 @@
       q10Campus.addEventListener("change", renderQ10);
       q10Budget.addEventListener("input", renderQ10);
       q10Bedrooms.addEventListener("input", renderQ10);
+      [[q10DistanceMin, q10DistanceMinSlider], [q10DistanceMax, q10DistanceMaxSlider]]
+        .forEach(([input, slider]) => {
+          input.addEventListener("input", () => {
+            syncDistanceSliders();
+            renderQ10();
+            updateShareableFilters();
+          });
+          slider.addEventListener("input", () => {
+            input.value = slider.value;
+            syncDistanceSliders();
+            renderQ10();
+            updateShareableFilters();
+          });
+        });
       q10HomeFeatureFilters.forEach(({ input }) => input.addEventListener("change", renderQ10));
       renderQ10();
       [q7BedroomCount, q8MinimumPrice, q8MaximumPrice, q10Budget, q10Bedrooms]
