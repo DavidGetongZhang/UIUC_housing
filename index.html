@@ -37,6 +37,7 @@
       --color-header-background: #f0f4f8;
       --color-text: #1f2937;
       --color-heading: #12355b;
+      --color-answer-background: #fff0e3;
       --color-background: #f5f7fb;
       --color-map-water: #edf2f7;
       --color-map-marker-stroke: #12355b;
@@ -116,6 +117,16 @@
     .answer {
       margin: 0 0 1rem;
       font-size: 1.025rem;
+    }
+    .answer > span[id="answer-value"],
+    .answer > span[id$="-answer"] {
+      padding: 0.1em 0.25em;
+      color: var(--color-accent-label);
+      background: var(--color-answer-background);
+      border-radius: 0.2em;
+      box-decoration-break: clone;
+      -webkit-box-decoration-break: clone;
+      font-weight: 600;
     }
     .answer strong {
       color: var(--color-heading);
@@ -252,6 +263,12 @@
       border-radius: 0.25rem;
     }
     .q2-bar-fill.highest {
+      background: var(--color-accent);
+    }
+    #q3-chart .q3-rank-change.answer-mark,
+    #q4-chart .q4-bar.answer-mark,
+    #q5-chart .q5-bar.answer-mark,
+    #q6-chart .q6-bar.answer-mark {
       background: var(--color-accent);
     }
     .q2-bar-value {
@@ -851,6 +868,10 @@
     .q9-month-point.is-peak {
       fill: var(--color-accent);
     }
+    .q9-month-label.is-peak {
+      fill: var(--color-accent-label);
+      font-weight: 700;
+    }
     .q10-bin {
       fill: var(--color-primary);
     }
@@ -1298,6 +1319,7 @@
       --color-header-background: #293d50;
       --color-text: #e4ecf4;
       --color-heading: #d3e7fb;
+      --color-answer-background: #4a3526;
       --color-background: #101923;
       --color-map-water: #101923;
       --color-map-marker-stroke: #101923;
@@ -2222,14 +2244,15 @@
         .sort((a, b) => b.gap - a.gap)
         .map((group) => {
           const row = document.createElement("div");
+          const isHighestGap = highestGapCities.some((city) => city.city === group.city && city.state === group.state);
           const label = document.createElement("span");
-          label.className = "bar-label q2-bar-label";
+          label.className = `bar-label q2-bar-label${isHighestGap ? " answer-highlight" : ""}`;
           label.textContent = `${group.city}, ${group.state}`;
           const track = document.createElement("span");
           track.className = "q2-bar-track";
           track.setAttribute("aria-hidden", "true");
           const fill = document.createElement("span");
-          fill.className = `q2-bar-fill${group.gap === largestGap ? " highest" : ""}`;
+          fill.className = `q2-bar-fill${isHighestGap ? " highest" : ""}`;
           fill.style.display = "block";
           fill.style.width = `${Math.max(0, group.gap / largestGap * 100).toFixed(2)}%`;
           track.append(fill);
@@ -2336,8 +2359,9 @@
       q3Chart.replaceChildren(...rankedForChart.map((group) => {
         const row = document.createElement("div");
         row.className = "q3-rank-row";
+        const isAnswerCity = group.rankChange !== 0;
         const label = document.createElement("span");
-        label.className = "bar-label";
+        label.className = `bar-label${isAnswerCity ? " answer-highlight" : ""}`;
         label.textContent = `${group.city}, ${group.state}`;
         const track = document.createElement("span");
         track.className = "q3-rank-track";
@@ -2348,7 +2372,7 @@
           bar.className = "q3-rank-change unchanged";
           bar.style.left = "50%";
         } else {
-          bar.className = `q3-rank-change${group.rankChange < 0 ? " improved" : " dropped"}`;
+          bar.className = `q3-rank-change answer-mark${group.rankChange < 0 ? " improved" : " dropped"}`;
           bar.style.width = `${barWidth}%`;
           bar.style.left = `${group.rankChange < 0 ? 50 - barWidth : 50}%`;
         }
@@ -2408,20 +2432,21 @@
       q4Chart.replaceChildren(...q4CampusChanges.map((campus) => {
         const row = document.createElement("div");
         row.className = "q4-bar-row";
+        const isAnswerCampus = topIncrease.includes(campus) || decreases.includes(campus);
         const label = document.createElement("span");
-        label.className = "bar-label";
+        label.className = `bar-label${isAnswerCampus ? " answer-highlight" : ""}`;
         label.textContent = campus.university;
         const track = document.createElement("span");
         track.className = "q4-track";
         track.setAttribute("aria-hidden", "true");
         const bar = document.createElement("span");
         const width = Math.abs(campus.change) / maxAbsoluteChange * 50;
-        bar.className = `q4-bar ${campus.change < 0 ? "decrease" : "increase"}${topIncrease.includes(campus) ? " largest" : ""}`;
+        bar.className = `q4-bar${campus.change < 0 ? " decrease" : " increase"}${topIncrease.includes(campus) ? " largest" : ""}${isAnswerCampus ? " answer-mark" : ""}`;
         bar.style.width = `${width}%`;
         bar.style.left = `${campus.change < 0 ? 50 - width : 50}%`;
         track.append(bar);
         const value = document.createElement("span");
-        value.className = "q4-value";
+        value.className = `q4-value${isAnswerCampus ? " answer-highlight" : ""}`;
         value.textContent = `${campus.change > 0 ? "+" : ""}${campus.change.toFixed(1)}%`;
         row.append(label, track, value);
         return row;
@@ -2464,21 +2489,22 @@
       q5Chart.replaceChildren(...q5CampusDays.map((campus) => {
         const row = document.createElement("div");
         row.className = "q5-bar-row";
+        const isSlowest = campus.medianDays === slowestDays;
+        const isFastest = campus.medianDays === fastestDays;
+        const isAnswerCampus = isSlowest || isFastest;
         const label = document.createElement("span");
-        label.className = "bar-label";
+        label.className = `bar-label${isAnswerCampus ? " answer-highlight" : ""}`;
         label.textContent = campus.university;
         const track = document.createElement("span");
         track.className = "q5-track";
         track.setAttribute("aria-hidden", "true");
         const bar = document.createElement("span");
-        const isSlowest = campus.medianDays === slowestDays;
-        const isFastest = campus.medianDays === fastestDays;
-        bar.className = `q5-bar${isSlowest ? " slowest" : ""}${isFastest ? " fastest" : ""}`;
+        bar.className = `q5-bar${isSlowest ? " slowest" : ""}${isFastest ? " fastest" : ""}${isAnswerCampus ? " answer-mark" : ""}`;
         bar.style.display = "block";
         bar.style.width = `${campus.medianDays / slowestDays * 100}%`;
         track.append(bar);
         const value = document.createElement("span");
-        value.className = "q5-value";
+        value.className = `q5-value${isAnswerCampus ? " answer-highlight" : ""}`;
         value.textContent = `${campus.medianDays.toFixed(1)}`;
         row.append(label, track, value);
         return row;
@@ -2523,21 +2549,22 @@
       q6Chart.replaceChildren(...q6CampusBurden.map((campus) => {
         const row = document.createElement("div");
         row.className = "q6-bar-row";
+        const isHighest = Math.abs(campus.burden - highestBurden) < Number.EPSILON;
+        const isLowest = Math.abs(campus.burden - lowestBurden) < Number.EPSILON;
+        const isAnswerCampus = isHighest || isLowest;
         const label = document.createElement("span");
-        label.className = "bar-label";
+        label.className = `bar-label${isAnswerCampus ? " answer-highlight" : ""}`;
         label.textContent = campus.university;
         const track = document.createElement("span");
         track.className = "q6-track";
         track.setAttribute("aria-hidden", "true");
         const bar = document.createElement("span");
-        const isHighest = Math.abs(campus.burden - highestBurden) < Number.EPSILON;
-        const isLowest = Math.abs(campus.burden - lowestBurden) < Number.EPSILON;
-        bar.className = `q6-bar${isHighest ? " highest" : ""}${isLowest ? " lowest" : ""}`;
+        bar.className = `q6-bar${isHighest ? " highest" : ""}${isLowest ? " lowest" : ""}${isAnswerCampus ? " answer-mark" : ""}`;
         bar.style.display = "block";
         bar.style.width = `${campus.burden / maxBurden * 100}%`;
         track.append(bar);
         const value = document.createElement("span");
-        value.className = "q6-value";
+        value.className = `q6-value${isAnswerCampus ? " answer-highlight" : ""}`;
         value.textContent = `${campus.burden.toFixed(2)}%`;
         row.append(label, track, value);
         return row;
@@ -2988,11 +3015,12 @@
         }));
 
         monthCounts.forEach((count, index) => {
+          const isPeak = mostSales > 0 && count === mostSales;
           const circle = addSvgElement("circle", {
             cx: xPosition(index),
             cy: yPosition(count),
-            r: count === mostSales ? "6" : "4",
-            class: `q9-month-point${count === mostSales ? " is-peak" : ""}`,
+            r: isPeak ? "6" : "4",
+            class: `q9-month-point${isPeak ? " is-peak" : ""}`,
             "stroke-width": "2"
           });
           circle.append(addSvgElement("title", {}, `${q9Months[index]}: ${count.toLocaleString("en-US")} sales`));
@@ -3001,7 +3029,7 @@
           svg.append(addSvgElement("text", {
             x: monthX,
             y: plot.bottom + (compactCharts.matches ? 14 : 22),
-            class: "chart-axis-label",
+            class: `chart-axis-label q9-month-label${isPeak ? " is-peak" : ""}`,
             "font-size": "12",
             "text-anchor": compactCharts.matches ? "end" : "middle",
             ...(compactCharts.matches ? { transform: `rotate(-55 ${monthX} ${plot.bottom + 14})` } : {})
