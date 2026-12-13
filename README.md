@@ -30,6 +30,7 @@ If you are looking for regions with affordable housing prices or the best combin
 
 The dark-mode button follows your device setting until you choose a mode, then remembers your choice in that browser.
 Select a column heading in any results or Insights table to sort it; select it again to reverse the order.
+On phones and tablets, tables stack into labeled cards and the charts resize to fit the screen.
 
 ## Data notes
 
