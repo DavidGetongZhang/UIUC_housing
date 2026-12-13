@@ -28,11 +28,13 @@ If you are looking for regions with affordable housing prices or the best combin
 
 [https://your-username.github.io/your-repo-name/](https://davidgetongzhang.github.io/UIUC_housing/)
 
+The dark-mode button follows your device setting until you choose a mode, then remembers your choice in that browser.
+
 ## Data notes
 
 _Replace this line. Say which rows you left out and why, and how each figure on the site is defined. "Five things that will bite you" in the description sheet lists the problems to cover._
 
-The Question 9 map places cities at the median latitude and longitude of their sales. Its state boundaries come from the public-domain [Natural Earth 1:110m admin-1 data](https://github.com/nvkelso/natural-earth-vector/blob/master/geojson/ne_110m_admin_1_states_provinces.geojson). To regenerate the committed map background, download that GeoJSON and run `python3 scripts/make_us_map.py path/to/ne_110m_admin_1_states_provinces.geojson`.
+The Question 9 map places cities at the median latitude and longitude of their sales. Its state boundaries come from the public-domain [Natural Earth 1:110m admin-1 data](https://github.com/nvkelso/natural-earth-vector/blob/master/geojson/ne_110m_admin_1_states_provinces.geojson). To regenerate the committed light and dark map backgrounds, download that GeoJSON and run `python3 scripts/make_us_map.py path/to/ne_110m_admin_1_states_provinces.geojson`.
 
 ## Tools I used
 

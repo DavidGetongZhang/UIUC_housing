@@ -5,6 +5,20 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Website Project - College-Town Home Sales</title>
   <link rel="icon" href="data:,">
+  <script>
+    const themePreference = window.matchMedia("(prefers-color-scheme: dark)");
+    let savedTheme = null;
+    let themeStorageError = false;
+    try {
+      savedTheme = localStorage.getItem("college-town-theme");
+    } catch (error) {
+      themeStorageError = true;
+      console.warn("The theme preference could not be read from browser storage.", error);
+    }
+    document.documentElement.dataset.theme = savedTheme === "light" || savedTheme === "dark"
+      ? savedTheme
+      : (themePreference.matches ? "dark" : "light");
+  </script>
   <style>
     :root {
       color-scheme: light;
@@ -32,6 +46,31 @@
       max-width: 42rem;
       margin: 1rem 0 2rem;
       font-size: 1.1rem;
+    }
+    .theme-control {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+      margin: 0 0 1.5rem;
+    }
+    .theme-toggle {
+      min-height: 2.75rem;
+      padding: 0.5rem 0.85rem;
+      color: #12355b;
+      background: white;
+      border: 1px solid #b9c6d2;
+      border-radius: 0.35rem;
+      font: inherit;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .theme-toggle:focus-visible {
+      outline: 3px solid #2f6690;
+      outline-offset: 2px;
+    }
+    .theme-status {
+      font-size: 0.875rem;
     }
     .question-section {
       margin-top: 2.5rem;
@@ -611,10 +650,12 @@
     }
     .q9-chart {
       width: 100%;
+      overflow-x: auto;
     }
     .q9-chart svg {
       display: block;
       width: 100%;
+      min-width: 600px;
       height: auto;
     }
     .q9-map {
@@ -624,6 +665,9 @@
       border: 1px solid #d8e0e8;
       border-radius: 0.35rem;
       background: #e7f0f7;
+    }
+    .q9-map-dark {
+      display: none;
     }
     .q9-map-marker {
       cursor: pointer;
@@ -708,11 +752,23 @@
     }
     .q10-chart {
       width: 100%;
+      overflow-x: auto;
     }
     .q10-chart svg {
       display: block;
       width: 100%;
+      min-width: 600px;
       height: auto;
+    }
+    :is(.q9-chart, .q10-chart):focus-visible {
+      outline: 3px solid #2f6690;
+      outline-offset: 2px;
+    }
+    #q10-chart svg [fill="#a84d14"] {
+      paint-order: stroke;
+      stroke: white;
+      stroke-width: 4px;
+      stroke-linejoin: round;
     }
     table {
       width: 100%;
@@ -1125,12 +1181,131 @@
       color: #52606d;
       font-size: 0.875rem;
     }
+    :root[data-theme="dark"] {
+      color-scheme: dark;
+      color: #e4ecf4;
+      background: #101923;
+    }
+    :root[data-theme="dark"] :is(h1, .question-title, .answer strong, .chart-card h3, th,
+      .q7-controls label, .q8-controls label, .q9-field label, .q10-field label,
+      .q3-table tbody td:first-child, .q4-table tbody td:first-child,
+      .q5-table tbody td:first-child, .q6-table tbody td:first-child,
+      .q7-table tbody td:first-child, .q8-table tbody td:first-child) {
+      color: #d3e7fb;
+    }
+    :root[data-theme="dark"] :is(.chart-card p, caption, footer, .status, .q7-hint,
+      .q8-hint, .q10-hint, .q3-axis-labels, .q4-axis-labels, .q3-legend),
+    :root[data-theme="dark"] .q3-table tbody td::before,
+    :root[data-theme="dark"] .q4-table tbody td::before,
+    :root[data-theme="dark"] .q5-table tbody td::before,
+    :root[data-theme="dark"] .q6-table tbody td::before,
+    :root[data-theme="dark"] .q7-table tbody td::before,
+    :root[data-theme="dark"] .q8-table tbody td::before {
+      color: #bdcbd8;
+    }
+    :root[data-theme="dark"] .error {
+      color: #ffaba3;
+    }
+    :root[data-theme="dark"] a {
+      color: #96ceff;
+    }
+    :root[data-theme="dark"] :is(.table-wrap, .chart-card, .q7-controls, .q8-controls,
+      .q9-controls, .q10-controls, .q3-table tbody tr, .q4-table tbody tr,
+      .q5-table tbody tr, .q6-table tbody tr, .q7-table tbody tr, .q8-table tbody tr) {
+      background: #1b2a39;
+      border-color: #43596e;
+    }
+    :root[data-theme="dark"] :is(.q2-table-wrap, .q3-table-wrap, .q4-table-wrap,
+      .q5-table-wrap, .q6-table-wrap, .q7-table-wrap, .q8-table-wrap, .q9-map) {
+      border-color: #43596e;
+    }
+    :root[data-theme="dark"] :is(.theme-toggle, .q9-map-controls button,
+      .q7-controls input, .q8-controls input, .q9-field select,
+      .q10-field select, .q10-field input) {
+      color: #e4ecf4;
+      background: #263a4d;
+      border-color: #71889d;
+    }
+    :root[data-theme="dark"] :is(button, input, select):focus-visible {
+      outline: 3px solid #8ccfff;
+      outline-offset: 2px;
+    }
+    :root[data-theme="dark"] :is(.q9-chart, .q10-chart):focus-visible {
+      outline-color: #8ccfff;
+    }
+    :root[data-theme="dark"] .note {
+      color: #e4ecf4;
+      background: #213b50;
+      border-color: #87c6ee;
+    }
+    :root[data-theme="dark"] th {
+      background: #293d50;
+    }
+    :root[data-theme="dark"] :is(th, td) {
+      border-color: #43596e;
+    }
+    :root[data-theme="dark"] :is(.bar-track, .q2-bar-track, .q3-rank-track,
+      .q4-track, .q5-track, .q6-track, .q7-track, .q8-track) {
+      background: #34495c;
+    }
+    :root[data-theme="dark"] :is(.q3-rank-track, .q4-track)::before {
+      background: #bdcbd8;
+    }
+    :root[data-theme="dark"] :is(.q3-rank-change.improved, .q3-legend .improved,
+      .q4-bar.decrease, .q5-bar.fastest, .q6-bar.lowest) {
+      background: #82c5ec;
+    }
+    :root[data-theme="dark"] :is(.q3-rank-change.unchanged, .q3-legend .unchanged) {
+      background: #aebdcb;
+    }
+    :root[data-theme="dark"] .q9-map-light {
+      display: none;
+    }
+    :root[data-theme="dark"] .q9-map-dark {
+      display: inline;
+    }
+    :root[data-theme="dark"] .q9-map-marker .q9-marker-visible {
+      fill: #82c5ec;
+      stroke: #101923;
+    }
+    :root[data-theme="dark"] .q9-map-marker[aria-pressed="true"] .q9-marker-visible {
+      fill: #ffb678;
+    }
+    :root[data-theme="dark"] .q9-map-marker:focus-visible .q9-marker-visible {
+      stroke: #fff;
+    }
+    :root[data-theme="dark"] :is(#q9-chart, #q10-chart) svg [fill="#52606d"] {
+      fill: #bdcbd8;
+    }
+    :root[data-theme="dark"] :is(#q9-chart, #q10-chart) svg [stroke="#52606d"] {
+      stroke: #bdcbd8;
+    }
+    :root[data-theme="dark"] :is(#q9-chart, #q10-chart) svg [stroke="#d8e0e8"] {
+      stroke: #526a7f;
+    }
+    :root[data-theme="dark"] :is(#q9-chart, #q10-chart) svg [fill="#2f6690"] {
+      fill: #82c5ec;
+    }
+    :root[data-theme="dark"] #q9-chart svg [stroke="#2f6690"] {
+      stroke: #82c5ec;
+    }
+    :root[data-theme="dark"] #q9-chart svg [stroke="white"] {
+      stroke: #1b2a39;
+    }
+    :root[data-theme="dark"] #q10-chart svg [fill="#a84d14"] {
+      fill: #ffb678;
+      stroke: #1b2a39;
+    }
   </style>
 </head>
 <body>
   <main>
     <h1>Website Project - College-Town Home Sales</h1>
     <p class="intro">The table and chart compare median sale prices across all 18 cities.</p>
+    <div class="theme-control">
+      <button type="button" class="theme-toggle" id="theme-toggle" aria-pressed="false">Dark mode</button>
+      <span class="theme-status" id="theme-status" role="status"></span>
+    </div>
 
     <div class="table-wrap">
       <table>
@@ -1369,7 +1544,8 @@
         <svg id="q9-map" class="q9-map" viewBox="0 0 760 400" role="group" aria-labelledby="q9-map-svg-title q9-map-svg-description">
           <title id="q9-map-svg-title">City locations across the United States</title>
           <desc id="q9-map-svg-description">Select a city marker to update the monthly sales answer and chart. The City menu offers the same choices.</desc>
-          <image href="assets/us-states.svg" width="760" height="400" aria-hidden="true"></image>
+          <image class="q9-map-light" href="assets/us-states.svg" width="760" height="400" aria-hidden="true"></image>
+          <image class="q9-map-dark" href="assets/us-states-dark.svg" width="760" height="400" aria-hidden="true"></image>
           <g id="q9-map-markers"></g>
         </svg>
         <p id="q9-map-status" class="q9-map-status" role="status">Loading city map…</p>
@@ -1377,8 +1553,8 @@
       <p class="answer"><strong>Answer:</strong> <span id="q9-answer">Calculating monthly sales…</span></p>
       <section class="chart-card" aria-labelledby="q9-chart-title">
         <h3 id="q9-chart-title">Monthly Recorded Sales</h3>
-        <p>All rows with a sale date are counted; sale price filters do not apply.</p>
-        <div class="q9-chart" id="q9-chart">
+        <p>All rows with a sale date are counted; sale price filters do not apply. On a narrow screen, scroll the chart sideways.</p>
+        <div class="q9-chart" id="q9-chart" role="region" aria-label="Monthly sales chart; scroll sideways if needed" tabindex="0">
           <p class="status">Loading chart…</p>
         </div>
       </section>
@@ -1405,7 +1581,8 @@
       <section class="chart-card" aria-labelledby="q10-chart-title">
         <h3 id="q10-chart-title">Distance to Campus for Qualifying Sales</h3>
         <p id="q10-chart-subtitle">Each bar counts sales within a one-mile interval; the dashed line marks the median.</p>
-        <div class="q10-chart" id="q10-chart">
+        <p>On a narrow screen, scroll the chart sideways.</p>
+        <div class="q10-chart" id="q10-chart" role="region" aria-label="Distance distribution chart; scroll sideways if needed" tabindex="0">
           <p class="status">Loading chart…</p>
         </div>
       </section>
@@ -1440,6 +1617,35 @@
   </footer>
 
   <script>
+    const themeToggle = document.querySelector("#theme-toggle");
+    const themeStatus = document.querySelector("#theme-status");
+
+    function updateTheme(theme) {
+      document.documentElement.dataset.theme = theme;
+      themeToggle.setAttribute("aria-pressed", String(theme === "dark"));
+    }
+
+    updateTheme(document.documentElement.dataset.theme);
+    if (themeStorageError) {
+      themeStatus.textContent = "Your theme choice cannot be saved in this browser.";
+    }
+    themeToggle.addEventListener("click", () => {
+      savedTheme = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+      updateTheme(savedTheme);
+      try {
+        localStorage.setItem("college-town-theme", savedTheme);
+        themeStatus.textContent = "";
+      } catch (error) {
+        themeStatus.textContent = "Your theme choice cannot be saved in this browser.";
+        console.warn("The theme preference could not be saved to browser storage.", error);
+      }
+    });
+    themePreference.addEventListener("change", (event) => {
+      if (savedTheme !== "light" && savedTheme !== "dark") {
+        updateTheme(event.matches ? "dark" : "light");
+      }
+    });
+
     const results = document.querySelector("#results");
     const caption = document.querySelector("#table-caption");
     const answerValue = document.querySelector("#answer-value");
