@@ -34,16 +34,21 @@ def main(source):
                 rings.append("M" + "L".join(f"{x:.2f},{y:.2f}" for x, y in points) + "Z")
         paths.append(f'<path d="{"".join(rings)}"/>')
 
-    output = Path(__file__).resolve().parent.parent / "assets" / "us-states.svg"
-    output.parent.mkdir(exist_ok=True)
-    output.write_text(
-        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400">'
-        '<rect width="760" height="400" fill="#e7f0f7"/>'
-        '<g fill="#f3f5ef" stroke="#a8b8c2" stroke-width="0.7" fill-rule="evenodd">'
-        + "".join(paths)
-        + "</g></svg>\n",
-        encoding="utf-8",
-    )
+    assets = Path(__file__).resolve().parent.parent / "assets"
+    assets.mkdir(exist_ok=True)
+    palettes = [
+        ("us-states.svg", "#e7f0f7", "#f3f5ef", "#a8b8c2"),
+        ("us-states-dark.svg", "#172739", "#344d5f", "#9ab0c0"),
+    ]
+    for filename, water, land, boundary in palettes:
+        (assets / filename).write_text(
+            '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400">'
+            f'<rect width="760" height="400" fill="{water}"/>'
+            f'<g fill="{land}" stroke="{boundary}" stroke-width="0.7" fill-rule="evenodd">'
+            + "".join(paths)
+            + "</g></svg>\n",
+            encoding="utf-8",
+        )
 
 
 if __name__ == "__main__":
