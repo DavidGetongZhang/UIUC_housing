@@ -1791,7 +1791,7 @@
     </section>
 
     <section class="question-section" aria-labelledby="q10-title">
-      <h2 class="question-title" id="q10-title">Question 10: For a selected campus area, maximum budget, and minimum number of bedrooms, what is the median distance to campus (miles_to_campus), and how many sales meet the conditions?</h2>
+      <h2 class="question-title" id="q10-title">Question 10: For a selected campus area, maximum budget, minimum number of bedrooms, and home-feature filters, what is the median distance to campus (miles_to_campus), and how many sales meet the conditions?</h2>
       <div class="q10-controls">
         <div class="q10-field">
           <label for="q10-campus">Campus area</label>
@@ -1805,8 +1805,35 @@
           <label for="q10-bedrooms">Minimum bedrooms</label>
           <input id="q10-bedrooms" type="number" min="0" step="1" value="0" inputmode="numeric" aria-describedby="q10-hint">
         </div>
+        <div class="q10-field">
+          <label for="q10-garage">Garage</label>
+          <select id="q10-garage" aria-describedby="q10-hint">
+            <option value="any">Any</option>
+            <option value="yes">Yes</option>
+            <option value="no">No</option>
+            <option value="unknown">Unknown</option>
+          </select>
+        </div>
+        <div class="q10-field">
+          <label for="q10-basement">Basement</label>
+          <select id="q10-basement" aria-describedby="q10-hint">
+            <option value="any">Any</option>
+            <option value="yes">Yes</option>
+            <option value="no">No</option>
+            <option value="unknown">Unknown</option>
+          </select>
+        </div>
+        <div class="q10-field">
+          <label for="q10-fireplace">Fireplace</label>
+          <select id="q10-fireplace" aria-describedby="q10-hint">
+            <option value="any">Any</option>
+            <option value="yes">Yes</option>
+            <option value="no">No</option>
+            <option value="unknown">Unknown</option>
+          </select>
+        </div>
       </div>
-      <p class="q10-hint" id="q10-hint">Budget limits include the endpoint and are capped at $5,000,000. Only valid-price sales from $10,000 to $5,000,000 are counted; bedroom minimums are inclusive.</p>
+      <p class="q10-hint" id="q10-hint">Budget limits include the endpoint and are capped at $5,000,000. Only valid-price sales from $10,000 to $5,000,000 are counted; bedroom minimums are inclusive. Blank feature values are unknown, not no.</p>
       <p class="answer"><strong>Answer:</strong> <span id="q10-answer">Calculating campus distances…</span></p>
       <section class="chart-card" aria-labelledby="q10-chart-title">
         <h3 id="q10-chart-title">Distance to Campus for Qualifying Sales</h3>
@@ -1920,6 +1947,14 @@
     const q10Campus = document.querySelector("#q10-campus");
     const q10Budget = document.querySelector("#q10-budget");
     const q10Bedrooms = document.querySelector("#q10-bedrooms");
+    const q10Garage = document.querySelector("#q10-garage");
+    const q10Basement = document.querySelector("#q10-basement");
+    const q10Fireplace = document.querySelector("#q10-fireplace");
+    const q10HomeFeatureFilters = [
+      { input: q10Garage, parameter: "q10Garage", column: "has_garage", label: "garage" },
+      { input: q10Basement, parameter: "q10Basement", column: "has_basement", label: "basement" },
+      { input: q10Fireplace, parameter: "q10Fireplace", column: "has_fireplace", label: "fireplace" }
+    ];
     const q10Answer = document.querySelector("#q10-answer");
     const q10Chart = document.querySelector("#q10-chart");
     const q10ChartSubtitle = document.querySelector("#q10-chart-subtitle");
@@ -1933,6 +1968,10 @@
     ].forEach(([input, parameter]) => {
       if (initialFilterParams.has(parameter)) input.value = initialFilterParams.get(parameter);
     });
+    q10HomeFeatureFilters.forEach(({ input, parameter }) => {
+      const value = initialFilterParams.get(parameter);
+      if (["any", "yes", "no", "unknown"].includes(value)) input.value = value;
+    });
 
     function updateShareableFilters() {
       const url = new URL(window.location.href);
@@ -1944,7 +1983,8 @@
         q9Year: q9Year.value,
         q10Campus: q10Campus.value,
         q10Budget: q10Budget.value,
-        q10Bedrooms: q10Bedrooms.value
+        q10Bedrooms: q10Bedrooms.value,
+        ...Object.fromEntries(q10HomeFeatureFilters.map(({ input, parameter }) => [parameter, input.value]))
       };
       Object.entries(filterValues).forEach(([parameter, value]) => {
         url.searchParams.set(parameter, value);
@@ -2097,6 +2137,14 @@
       const contractDateIndex = headers.indexOf("contract_date");
       const annualTaxIndex = headers.indexOf("tax_annual_amount");
       const bedsIndex = headers.indexOf("beds");
+      const featureColumnIndexes = Object.fromEntries(
+        q10HomeFeatureFilters.map(({ column }) => [column, headers.indexOf(column)])
+      );
+      q10HomeFeatureFilters.forEach(({ column }) => {
+        if (featureColumnIndexes[column] === -1) {
+          throw new Error(`The sales data is missing the required ${column} column.`);
+        }
+      });
       const byCityAllRows = new Map();
       const byCity = new Map();
       const byCityBedrooms = new Map();
@@ -2107,6 +2155,13 @@
       const byCampusDaysOnMarket = new Map();
       const byCampusTaxBurden = new Map();
       const byCampusDistance = new Map();
+
+      function parseHomeFeatureState(value, column) {
+        if (value.trim() === "") return "unknown";
+        if (value === "1") return "yes";
+        if (value === "0") return "no";
+        throw new Error(`Invalid ${column} value in the sales data.`);
+      }
 
       rows.forEach((row) => {
         const price = Number(row[priceIndex]);
@@ -2155,7 +2210,11 @@
           throw new Error(`Invalid miles-to-campus value for ${campus}.`);
         }
         if (!byCampusDistance.has(campus)) byCampusDistance.set(campus, []);
-        byCampusDistance.get(campus).push({ price, beds, distance });
+        const homeFeatures = Object.fromEntries(q10HomeFeatureFilters.map(({ column }) => [
+          column,
+          parseHomeFeatureState(row[featureColumnIndexes[column]], column)
+        ]));
+        byCampusDistance.get(campus).push({ price, beds, distance, homeFeatures });
         if (!byCity.has(key)) byCity.set(key, { city: row[cityIndex], state: row[stateIndex], prices: [] });
         byCity.get(key).prices.push(price);
         if (row[bedsIndex] !== "" && Number.isInteger(beds) && beds >= 0) {
@@ -3135,26 +3194,35 @@
         }
 
         const maximumBudget = Math.min(enteredBudget, 5000000);
+        const selectedFeatureFilters = q10HomeFeatureFilters
+          .filter(({ input }) => input.value !== "any")
+          .map(({ input, label }) => `${label}: ${input.selectedOptions[0].textContent.toLowerCase()}`);
+        const featureDescription = selectedFeatureFilters.length
+          ? ` Selected home-feature filters: ${selectedFeatureFilters.join(", ")}.`
+          : "";
         const matchingSales = (byCampusDistance.get(q10Campus.value) ?? [])
-          .filter((sale) => sale.price <= maximumBudget && sale.beds >= minimumBedrooms);
+          .filter((sale) => sale.price <= maximumBudget && sale.beds >= minimumBedrooms)
+          .filter((sale) => q10HomeFeatureFilters.every(({ input, column }) =>
+            input.value === "any" || sale.homeFeatures[column] === input.value
+          ));
         const distances = matchingSales.map((sale) => sale.distance).sort((a, b) => a - b);
         const campus = q10Campus.value;
         if (!matchingSales.length) {
-          q10Answer.textContent = `No valid-price sales for ${campus} priced at or below ${formatCurrency(maximumBudget)} have at least ${minimumBedrooms} bedrooms.`;
+          q10Answer.textContent = `No valid-price sales for ${campus} match the selected budget, bedroom, and home-feature filters.${featureDescription}`;
           q10Chart.replaceChildren();
           const emptyMessage = document.createElement("p");
           emptyMessage.className = "status";
           emptyMessage.textContent = "No qualifying sales match these filters.";
           q10Chart.append(emptyMessage);
-          q10ChartSubtitle.textContent = "No sales meet the selected campus, budget, and bedroom conditions.";
+          q10ChartSubtitle.textContent = `No sales meet the selected campus, budget, bedroom, and home-feature conditions.${featureDescription}`;
           return;
         }
 
         const medianDistance = median(distances);
         const saleCountLabel = matchingSales.length.toLocaleString("en-US");
         const saleNoun = matchingSales.length === 1 ? "sale" : "sales";
-        q10Answer.textContent = `For ${campus} homes priced at or below ${formatCurrency(maximumBudget)} with at least ${minimumBedrooms} bedrooms, the median distance to campus is ${medianDistance.toFixed(2)} miles (${saleCountLabel} ${saleNoun}).`;
-        q10ChartSubtitle.textContent = `One-mile distance intervals for ${saleCountLabel} qualifying ${saleNoun}; the dashed line marks the ${medianDistance.toFixed(2)}-mile median.`;
+        q10Answer.textContent = `For ${campus} homes priced at or below ${formatCurrency(maximumBudget)} with at least ${minimumBedrooms} bedrooms, the median distance to campus is ${medianDistance.toFixed(2)} miles (${saleCountLabel} ${saleNoun}).${featureDescription}`;
+        q10ChartSubtitle.textContent = `One-mile distance intervals for ${saleCountLabel} qualifying ${saleNoun}; the dashed line marks the ${medianDistance.toFixed(2)}-mile median.${featureDescription}`;
 
         const svgNamespace = "http://www.w3.org/2000/svg";
         const svg = document.createElementNS(svgNamespace, "svg");
@@ -3310,10 +3378,11 @@
       q10Campus.addEventListener("change", renderQ10);
       q10Budget.addEventListener("input", renderQ10);
       q10Bedrooms.addEventListener("input", renderQ10);
+      q10HomeFeatureFilters.forEach(({ input }) => input.addEventListener("change", renderQ10));
       renderQ10();
       [q7BedroomCount, q8MinimumPrice, q8MaximumPrice, q10Budget, q10Bedrooms]
         .forEach((input) => input.addEventListener("input", updateShareableFilters));
-      [q9City, q9Year, q10Campus]
+      [q9City, q9Year, q10Campus, ...q10HomeFeatureFilters.map(({ input }) => input)]
         .forEach((select) => select.addEventListener("change", updateShareableFilters));
       updateShareableFilters();
       compactCharts.addEventListener("change", () => {
