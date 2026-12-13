@@ -617,6 +617,53 @@
       width: 100%;
       height: auto;
     }
+    .q9-map {
+      display: block;
+      width: 100%;
+      height: auto;
+      border: 1px solid #d8e0e8;
+      border-radius: 0.35rem;
+      background: #e7f0f7;
+    }
+    .q9-map-marker {
+      cursor: pointer;
+    }
+    .q9-map-marker:focus-visible {
+      outline: none;
+    }
+    .q9-map-marker:focus-visible .q9-marker-visible {
+      stroke: #111827;
+      stroke-width: 4px;
+    }
+    .q9-map-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin: 0 0 0.75rem;
+    }
+    .q9-map-controls button {
+      padding: 0.45rem 0.7rem;
+      border: 1px solid #b9c6d2;
+      border-radius: 0.35rem;
+      background: white;
+      color: #12355b;
+      font: inherit;
+      cursor: pointer;
+    }
+    .q9-map-controls button:focus-visible {
+      outline: 3px solid rgb(47 102 144 / 35%);
+      outline-offset: 2px;
+    }
+    .q9-map-controls button:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+    .q9-map-card {
+      margin-bottom: 1rem;
+    }
+    .q9-map-status {
+      margin-top: 0.75rem !important;
+    }
     .q10-controls {
       display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -1311,6 +1358,22 @@
           <select id="q9-year" aria-label="Select a sale year"></select>
         </div>
       </div>
+      <section class="chart-card q9-map-card" aria-labelledby="q9-map-title">
+        <h3 id="q9-map-title">Choose a City on the Map</h3>
+        <p>Markers show each city's median latitude and longitude across its sales, not campus landmarks. Select a marker or use the City menu above; zoom in around the selected city to separate nearby locations. Boundaries: <a href="https://www.naturalearthdata.com/">Natural Earth</a>.</p>
+        <div class="q9-map-controls" aria-label="Map zoom controls">
+          <button type="button" id="q9-map-zoom-in">Zoom in</button>
+          <button type="button" id="q9-map-zoom-out">Zoom out</button>
+          <button type="button" id="q9-map-reset">Show all cities</button>
+        </div>
+        <svg id="q9-map" class="q9-map" viewBox="0 0 760 400" role="group" aria-labelledby="q9-map-svg-title q9-map-svg-description">
+          <title id="q9-map-svg-title">City locations across the United States</title>
+          <desc id="q9-map-svg-description">Select a city marker to update the monthly sales answer and chart. The City menu offers the same choices.</desc>
+          <image href="assets/us-states.svg" width="760" height="400" aria-hidden="true"></image>
+          <g id="q9-map-markers"></g>
+        </svg>
+        <p id="q9-map-status" class="q9-map-status" role="status">Loading city map…</p>
+      </section>
       <p class="answer"><strong>Answer:</strong> <span id="q9-answer">Calculating monthly sales…</span></p>
       <section class="chart-card" aria-labelledby="q9-chart-title">
         <h3 id="q9-chart-title">Monthly Recorded Sales</h3>
@@ -1412,6 +1475,12 @@
     const q9Year = document.querySelector("#q9-year");
     const q9Answer = document.querySelector("#q9-answer");
     const q9Chart = document.querySelector("#q9-chart");
+    const q9Map = document.querySelector("#q9-map");
+    const q9MapMarkers = document.querySelector("#q9-map-markers");
+    const q9MapStatus = document.querySelector("#q9-map-status");
+    const q9MapZoomIn = document.querySelector("#q9-map-zoom-in");
+    const q9MapZoomOut = document.querySelector("#q9-map-zoom-out");
+    const q9MapReset = document.querySelector("#q9-map-reset");
     const q10Campus = document.querySelector("#q10-campus");
     const q10Budget = document.querySelector("#q10-budget");
     const q10Bedrooms = document.querySelector("#q10-bedrooms");
@@ -1482,6 +1551,8 @@
       const headers = rows.shift();
       const cityIndex = headers.indexOf("city");
       const stateIndex = headers.indexOf("state");
+      const latitudeIndex = headers.indexOf("latitude");
+      const longitudeIndex = headers.indexOf("longitude");
       const priceIndex = headers.indexOf("sale_price");
       const universityIndex = headers.indexOf("university");
       const distanceIndex = headers.indexOf("miles_to_campus");
@@ -1495,6 +1566,7 @@
       const byCityBedrooms = new Map();
       const byCityDaysOnMarketByPrice = new Map();
       const byCityYearMonths = new Map();
+      const byCityCoordinates = new Map();
       const byCampusYear = new Map();
       const byCampusDaysOnMarket = new Map();
       const byCampusTaxBurden = new Map();
@@ -1504,6 +1576,18 @@
         const price = Number(row[priceIndex]);
         if (!row[cityIndex] || !row[stateIndex] || !Number.isFinite(price)) return;
         const key = `${row[cityIndex]}|${row[stateIndex]}`;
+        const latitude = Number(row[latitudeIndex]);
+        const longitude = Number(row[longitudeIndex]);
+        if (
+          row[latitudeIndex] !== "" && row[longitudeIndex] !== "" &&
+          Number.isFinite(latitude) && latitude >= -90 && latitude <= 90 &&
+          Number.isFinite(longitude) && longitude >= -180 && longitude <= 180
+        ) {
+          if (!byCityCoordinates.has(key)) byCityCoordinates.set(key, { latitudes: [], longitudes: [] });
+          const coordinates = byCityCoordinates.get(key);
+          coordinates.latitudes.push(latitude);
+          coordinates.longitudes.push(longitude);
+        }
         if (!byCityAllRows.has(key)) {
           byCityAllRows.set(key, { city: row[cityIndex], state: row[stateIndex], prices: [] });
         }
@@ -2211,9 +2295,98 @@
       q9City.value = q9DefaultSelection.cityKey;
       q9Year.value = q9DefaultSelection.year;
 
+      const q9Markers = new Map();
+      const q9SvgNamespace = "http://www.w3.org/2000/svg";
+      let q9MapZoom = 1;
+      q9CityOptions.forEach((city) => {
+        const coordinates = byCityCoordinates.get(city.key);
+        if (!coordinates || !coordinates.latitudes.length) return;
+        const latitude = median(coordinates.latitudes.sort((a, b) => a - b));
+        const longitude = median(coordinates.longitudes.sort((a, b) => a - b));
+        const x = (longitude + 125) * 760 / 59;
+        const y = (50 - latitude) * 400 / 26;
+        const label = `${city.name}, ${city.state}`;
+        const marker = document.createElementNS(q9SvgNamespace, "g");
+        marker.classList.add("q9-map-marker");
+        marker.setAttribute("role", "button");
+        marker.setAttribute("tabindex", "0");
+        marker.setAttribute("aria-label", label);
+        marker.setAttribute("transform", `translate(${x} ${y})`);
+        const title = document.createElementNS(q9SvgNamespace, "title");
+        title.textContent = label;
+        const hitArea = document.createElementNS(q9SvgNamespace, "circle");
+        hitArea.setAttribute("fill", "transparent");
+        const dot = document.createElementNS(q9SvgNamespace, "circle");
+        dot.classList.add("q9-marker-visible");
+        dot.setAttribute("stroke", "#12355b");
+        dot.setAttribute("vector-effect", "non-scaling-stroke");
+        marker.append(title, hitArea, dot);
+        const selectCity = () => {
+          q9City.value = city.key;
+          renderQ9();
+        };
+        marker.addEventListener("click", selectCity);
+        marker.addEventListener("keydown", (event) => {
+          if (event.key === "Enter" || event.key === " ") {
+            event.preventDefault();
+            selectCity();
+          }
+        });
+        q9MapMarkers.append(marker);
+        q9Markers.set(city.key, { marker, dot, hitArea, x, y });
+      });
+
+      function updateQ9Map() {
+        const selected = q9Markers.get(q9City.value);
+        const width = 760 / q9MapZoom;
+        const height = 400 / q9MapZoom;
+        const left = selected ? Math.max(0, Math.min(760 - width, selected.x - width / 2)) : 0;
+        const top = selected ? Math.max(0, Math.min(400 - height, selected.y - height / 2)) : 0;
+        q9Map.setAttribute("viewBox", `${left} ${top} ${width} ${height}`);
+        const markerScale = Math.max(1, 760 / Math.max(1, q9Map.getBoundingClientRect().width));
+        q9Markers.forEach(({ marker, dot, hitArea, x, y }, key) => {
+          const isSelected = key === q9City.value;
+          marker.setAttribute("aria-pressed", String(isSelected));
+          marker.setAttribute("tabindex", x >= left && x <= left + width && y >= top && y <= top + height ? "0" : "-1");
+          dot.setAttribute("r", String((isSelected ? 8 : 6) * markerScale / q9MapZoom));
+          dot.setAttribute("stroke-width", "2");
+          dot.setAttribute("fill", isSelected ? "#e07831" : "#2f6690");
+          hitArea.setAttribute("r", String(12 * markerScale / q9MapZoom));
+          if (isSelected && marker !== q9MapMarkers.lastElementChild) {
+            const hadFocus = document.activeElement === marker;
+            q9MapMarkers.append(marker);
+            if (hadFocus) marker.focus({ preventScroll: true });
+          }
+        });
+        const city = q9CityOptions.find((option) => option.key === q9City.value);
+        const missing = q9Markers.size !== q9CityOptions.length
+          ? " Some cities have no valid coordinates; use the City menu for those locations."
+          : "";
+        q9MapStatus.textContent = city
+          ? `Selected: ${city.name}, ${city.state}. Select a marker or use the City menu to change the monthly results.${missing}`
+          : `Select a city marker or use the City menu.${missing}`;
+        q9MapZoomIn.disabled = q9MapZoom >= 64;
+        q9MapZoomOut.disabled = q9MapZoom <= 1;
+      }
+
+      q9MapZoomIn.addEventListener("click", () => {
+        q9MapZoom = Math.min(64, q9MapZoom * 2);
+        updateQ9Map();
+      });
+      q9MapZoomOut.addEventListener("click", () => {
+        q9MapZoom = Math.max(1, q9MapZoom / 2);
+        updateQ9Map();
+      });
+      q9MapReset.addEventListener("click", () => {
+        q9MapZoom = 1;
+        updateQ9Map();
+      });
+      window.addEventListener("resize", updateQ9Map);
+
       function renderQ9() {
         const selectedCity = q9CityOptions.find((city) => city.key === q9City.value);
         const selectedYear = q9Year.value;
+        updateQ9Map();
         if (!selectedCity || !selectedYear) {
           q9Answer.textContent = "Select a city and year to see monthly sales.";
           q9Chart.replaceChildren();
@@ -2567,6 +2740,7 @@
     renderResults().catch((error) => {
       results.innerHTML = `<tr><td class="status error" colspan="4">${error.message}</td></tr>`;
       caption.textContent = "The results could not be loaded.";
+      q9MapStatus.textContent = `The city map could not be loaded: ${error.message}`;
       insightsResults.textContent = "";
       const errorRow = document.createElement("tr");
       const errorCell = document.createElement("td");
