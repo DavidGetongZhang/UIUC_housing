@@ -215,6 +215,35 @@
       font-size: 0.875rem;
       line-height: 1.5;
     }
+    .comparison-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-2);
+    }
+    .comparison-card {
+      min-width: 0;
+      padding: var(--space-2);
+      border: 1px solid var(--color-border);
+      border-radius: 0.35rem;
+      background: var(--color-background);
+    }
+    .comparison-card dl {
+      display: grid;
+      gap: var(--space-2);
+      margin: var(--space-2) 0 0;
+    }
+    .comparison-card dt {
+      color: var(--color-axis);
+      font-size: 0.875rem;
+    }
+    .comparison-card dd {
+      margin: 0;
+      color: var(--color-heading);
+      font-size: clamp(1rem, 2vw, 1.25rem);
+      font-weight: 700;
+      overflow-wrap: anywhere;
+      font-variant-numeric: tabular-nums;
+    }
     .insights-table-wrap {
       overflow-x: auto;
     }
@@ -1567,6 +1596,33 @@
       </section>
     </section>
 
+    <section class="question-section" aria-labelledby="comparison-title">
+      <h2 class="question-title" id="comparison-title">Compare Two Cities</h2>
+      <p>Compare sales from $10,000 through $5,000,000, inclusive, across all years. This comparison is independent of the question filters.</p>
+      <div class="comparison-grid">
+        <div class="comparison-card">
+          <div class="q10-field">
+            <label for="comparison-city-a">First city</label>
+            <select id="comparison-city-a"></select>
+          </div>
+          <dl>
+            <div><dt>Median sale price</dt><dd id="comparison-median-a">Loading…</dd></div>
+            <div><dt>Sales</dt><dd id="comparison-count-a">Loading…</dd></div>
+          </dl>
+        </div>
+        <div class="comparison-card">
+          <div class="q10-field">
+            <label for="comparison-city-b">Second city</label>
+            <select id="comparison-city-b"></select>
+          </div>
+          <dl>
+            <div><dt>Median sale price</dt><dd id="comparison-median-b">Loading…</dd></div>
+            <div><dt>Sales</dt><dd id="comparison-count-b">Loading…</dd></div>
+          </dl>
+        </div>
+      </div>
+    </section>
+
     <section class="question-section" aria-labelledby="q2-title">
       <h2 class="question-title" id="q2-title">Question 2: Using all rows (no price rule), which city's mean sale price is furthest above its median, as a percent of the median? Show the mean and median of every city, and explain in one or two sentences what causes the largest gap. Compute the gap as (mean minus median) divided by the median.</h2>
       <p class="answer"><strong>Answer:</strong> <span id="q2-answer">Calculating from all sales…</span></p>
@@ -1958,6 +2014,8 @@
     const q10Answer = document.querySelector("#q10-answer");
     const q10Chart = document.querySelector("#q10-chart");
     const q10ChartSubtitle = document.querySelector("#q10-chart-subtitle");
+    const comparisonCityA = document.querySelector("#comparison-city-a");
+    const comparisonCityB = document.querySelector("#comparison-city-b");
     const initialFilterParams = new URLSearchParams(window.location.search);
     [
       [q7BedroomCount, "q7Bedrooms"],
@@ -1984,6 +2042,8 @@
         q10Campus: q10Campus.value,
         q10Budget: q10Budget.value,
         q10Bedrooms: q10Bedrooms.value,
+        compareCityA: comparisonCityA.value,
+        compareCityB: comparisonCityB.value,
         ...Object.fromEntries(q10HomeFeatureFilters.map(({ input, parameter }) => [parameter, input.value]))
       };
       Object.entries(filterValues).forEach(([parameter, value]) => {
@@ -2272,6 +2332,35 @@
           median: median(group.prices)
         }))
         .sort((a, b) => a.city.localeCompare(b.city));
+
+      const comparisonCities = new Map(cities.map((city) => [`${city.city}|${city.state}`, city]));
+      [comparisonCityA, comparisonCityB].forEach((select, index) => {
+        const placeholder = document.createElement("option");
+        placeholder.value = "";
+        placeholder.textContent = "Select a city";
+        const options = [...comparisonCities].map(([key, city]) => {
+          const option = document.createElement("option");
+          option.value = key;
+          option.textContent = `${city.city}, ${city.state}`;
+          return option;
+        });
+        select.replaceChildren(placeholder, ...options);
+        const parameter = index === 0 ? "compareCityA" : "compareCityB";
+        const selectedCity = initialFilterParams.get(parameter) ?? options[index]?.value ?? "";
+        select.value = comparisonCities.has(selectedCity) ? selectedCity : "";
+      });
+
+      function renderComparison() {
+        [comparisonCityA, comparisonCityB].forEach((select, index) => {
+          const suffix = index === 0 ? "a" : "b";
+          const city = comparisonCities.get(select.value);
+          document.querySelector(`#comparison-median-${suffix}`).textContent =
+            city ? formatCurrency(city.median) : "Select a city";
+          document.querySelector(`#comparison-count-${suffix}`).textContent =
+            city ? city.prices.length.toLocaleString("en-US") : "—";
+        });
+      }
+      renderComparison();
 
       const highestMedian = Math.max(...cities.map((group) => group.median));
       const highestCities = cities.filter((group) => group.median === highestMedian);
@@ -3382,7 +3471,8 @@
       renderQ10();
       [q7BedroomCount, q8MinimumPrice, q8MaximumPrice, q10Budget, q10Bedrooms]
         .forEach((input) => input.addEventListener("input", updateShareableFilters));
-      [q9City, q9Year, q10Campus, ...q10HomeFeatureFilters.map(({ input }) => input)]
+      [comparisonCityA, comparisonCityB].forEach((select) => select.addEventListener("change", renderComparison));
+      [q9City, q9Year, q10Campus, comparisonCityA, comparisonCityB, ...q10HomeFeatureFilters.map(({ input }) => input)]
         .forEach((select) => select.addEventListener("change", updateShareableFilters));
       updateShareableFilters();
       compactCharts.addEventListener("change", () => {
@@ -3394,6 +3484,9 @@
     renderResults().catch((error) => {
       results.innerHTML = `<tr><td class="status error" colspan="4">${error.message}</td></tr>`;
       caption.textContent = "The results could not be loaded.";
+      document.querySelectorAll(".comparison-card dd").forEach((value) => {
+        value.textContent = "Results unavailable";
+      });
       q9MapStatus.textContent = `The city map could not be loaded: ${error.message}`;
       insightsResults.textContent = "";
       const errorRow = document.createElement("tr");

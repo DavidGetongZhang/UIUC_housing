@@ -32,6 +32,7 @@ The dark-mode button follows your device setting until you choose a mode, then r
 Select a column heading in any results or Insights table to sort it; select it again to reverse the order.
 On phones and tablets, tables stack into labeled cards and the charts resize to fit the screen.
 Charts and the map use a consistent blue, muted blue-gray, and orange palette; orange highlights answer cities and key results.
+The city comparison shows median prices and sale counts side by side for sales priced from $10,000 to $5,000,000, inclusive. Its selections are included in the shareable page address and are independent of the question filters.
 
 ## Data notes
 
