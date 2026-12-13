@@ -37,7 +37,7 @@ Question 10 includes minimum and maximum distance-to-campus sliders synchronized
 
 ## Data notes
 
-_Replace this line. Say which rows you left out and why, and how each figure on the site is defined. "Five things that will bite you" in the description sheet lists the problems to cover._
+The site's **Data and Methods** section describes the price scope, date calculations, missing-value handling, groupings, chart types, and dataset citation. See the [data description sheet](docs/data_description_sheet.md) for additional data-quality warnings.
 
 The Question 9 map places cities at the median latitude and longitude of their sales. Its state boundaries come from the public-domain [Natural Earth 1:110m admin-1 data](https://github.com/nvkelso/natural-earth-vector/blob/master/geojson/ne_110m_admin_1_states_provinces.geojson). To regenerate the committed light and dark map backgrounds, download that GeoJSON and run `python3 scripts/make_us_map.py path/to/ne_110m_admin_1_states_provinces.geojson`.
 
