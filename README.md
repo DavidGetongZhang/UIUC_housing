@@ -29,6 +29,7 @@ If you are looking for regions with affordable housing prices or the best combin
 [https://your-username.github.io/your-repo-name/](https://davidgetongzhang.github.io/UIUC_housing/)
 
 The dark-mode button follows your device setting until you choose a mode, then remembers your choice in that browser.
+Select a column heading in the city results table to sort it; select it again to reverse the order.
 
 ## Data notes
 

@@ -111,6 +111,35 @@
       border-radius: 0.5rem;
       box-shadow: 0 0.25rem 1rem rgb(18 53 91 / 8%);
     }
+    .sort-button {
+      display: flex;
+      width: 100%;
+      min-height: 2.75rem;
+      align-items: center;
+      gap: 0.35rem;
+      padding: 0.8rem 1rem;
+      color: inherit;
+      background: transparent;
+      border: 0;
+      font: inherit;
+      font-weight: inherit;
+      letter-spacing: inherit;
+      text-align: inherit;
+      cursor: pointer;
+    }
+    .sort-header {
+      padding: 0;
+    }
+    .sort-header:last-child .sort-button {
+      justify-content: flex-end;
+    }
+    .sort-button:focus-visible {
+      outline: 3px solid #2f6690;
+      outline-offset: 3px;
+    }
+    .sort-indicator::after { content: "↕"; }
+    th[aria-sort="ascending"] .sort-indicator::after { content: "↑"; }
+    th[aria-sort="descending"] .sort-indicator::after { content: "↓"; }
     .chart-card {
       margin-top: 1.5rem;
       padding: 1.25rem;
@@ -1301,7 +1330,7 @@
 <body>
   <main>
     <h1>Website Project - College-Town Home Sales</h1>
-    <p class="intro">The table and chart compare median sale prices across all 18 cities.</p>
+    <p class="intro">The table and chart compare median sale prices across all 18 cities. Select a table column heading to sort.</p>
     <div class="theme-control">
       <button type="button" class="theme-toggle" id="theme-toggle" aria-pressed="false">Dark mode</button>
       <span class="theme-status" id="theme-status" role="status"></span>
@@ -1312,10 +1341,10 @@
         <caption id="table-caption">Loading sales data…</caption>
         <thead>
           <tr>
-            <th scope="col">City</th>
-            <th scope="col">State</th>
-            <th scope="col">Sales included</th>
-            <th scope="col">Median sale price</th>
+            <th scope="col" class="sort-header" aria-sort="ascending"><button type="button" class="sort-button" data-sort="city">City <span class="sort-indicator" aria-hidden="true"></span></button></th>
+            <th scope="col" class="sort-header"><button type="button" class="sort-button" data-sort="state">State <span class="sort-indicator" aria-hidden="true"></span></button></th>
+            <th scope="col" class="sort-header"><button type="button" class="sort-button" data-sort="sales">Sales included <span class="sort-indicator" aria-hidden="true"></span></button></th>
+            <th scope="col" class="sort-header"><button type="button" class="sort-button" data-sort="median">Median sale price <span class="sort-indicator" aria-hidden="true"></span></button></th>
           </tr>
         </thead>
         <tbody id="results">
@@ -1887,16 +1916,46 @@
       const highest = cities.reduce((best, group) => group.median > best.median ? group : best, cities[0]);
       answerValue.textContent = `${highest.city}, ${highest.state} — ${formatCurrency(highest.median)}`;
 
-      results.replaceChildren(...cities.map((group) => {
-        const row = document.createElement("tr");
-        row.innerHTML = `
-          <td>${group.city}</td>
-          <td>${group.state}</td>
-          <td>${group.prices.length.toLocaleString("en-US")}</td>
-          <td>${formatCurrency(group.median)}</td>
-        `;
-        return row;
-      }));
+      const sortButtons = document.querySelectorAll(".sort-button");
+      let sortColumn = "city";
+      let sortDirection = "ascending";
+      function renderCityTable() {
+        const sortedCities = [...cities].sort((a, b) => {
+          let comparison;
+          if (sortColumn === "sales") comparison = a.prices.length - b.prices.length;
+          else if (sortColumn === "median") comparison = a.median - b.median;
+          else comparison = a[sortColumn].localeCompare(b[sortColumn]);
+          return (sortDirection === "ascending" ? comparison : -comparison)
+            || a.city.localeCompare(b.city)
+            || a.state.localeCompare(b.state);
+        });
+        results.replaceChildren(...sortedCities.map((group) => {
+          const row = document.createElement("tr");
+          row.innerHTML = `
+            <td>${group.city}</td>
+            <td>${group.state}</td>
+            <td>${group.prices.length.toLocaleString("en-US")}</td>
+            <td>${formatCurrency(group.median)}</td>
+          `;
+          return row;
+        }));
+        sortButtons.forEach((button) => {
+          if (button.dataset.sort === sortColumn) button.parentElement.setAttribute("aria-sort", sortDirection);
+          else button.parentElement.removeAttribute("aria-sort");
+        });
+      }
+      sortButtons.forEach((button) => {
+        button.addEventListener("click", () => {
+          if (sortColumn === button.dataset.sort) {
+            sortDirection = sortDirection === "ascending" ? "descending" : "ascending";
+          } else {
+            sortColumn = button.dataset.sort;
+            sortDirection = "ascending";
+          }
+          renderCityTable();
+        });
+      });
+      renderCityTable();
       const maxMedian = Math.max(...cities.map((group) => group.median));
       const chartRows = [...cities]
         .sort((a, b) => b.median - a.median)
@@ -1914,7 +1973,7 @@
           return row;
         });
       q1Chart.replaceChildren(...chartRows);
-      caption.textContent = `${cities.length} cities, calculated from the CSV in your browser.`;
+      caption.textContent = `${cities.length} cities, calculated from the CSV in your browser. Select a column heading to sort; select it again to reverse the order.`;
 
       const q2Cities = [...byCityAllRows.values()].map((group) => {
         const sortedPrices = group.prices.sort((a, b) => a - b);
