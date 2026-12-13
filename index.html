@@ -684,12 +684,12 @@
     .q9-chart svg {
       display: block;
       width: 100%;
-      min-width: 600px;
       height: auto;
     }
     .q9-map {
       display: block;
       width: 100%;
+      box-sizing: border-box;
       height: auto;
       border: 1px solid #d8e0e8;
       border-radius: 0.35rem;
@@ -786,7 +786,6 @@
     .q10-chart svg {
       display: block;
       width: 100%;
-      min-width: 600px;
       height: auto;
     }
     :is(.q9-chart, .q10-chart):focus-visible {
@@ -822,7 +821,7 @@
     }
     tbody tr:last-child td { border-bottom: 0; }
     td:last-child, th:last-child { text-align: right; }
-    @media (max-width: 560px) {
+    @media (max-width: 800px) {
       main {
         padding: 2rem 0.75rem;
       }
@@ -1325,8 +1324,47 @@
       fill: #ffb678;
       stroke: #1b2a39;
     }
-    @media (max-width: 560px) {
-      :is(.q3-table, .q4-table, .q5-table, .q6-table, .q7-table, .q8-table) thead {
+    @media (max-width: 800px) {
+      :is(.city-results-table, .q2-table, .insights-table) {
+        display: block;
+      }
+      .city-results-table caption {
+        display: block;
+      }
+      :is(.city-results-table, .q2-table, .insights-table) tbody {
+        display: block;
+      }
+      :is(.city-results-table, .q2-table, .insights-table) tbody tr {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        margin: 0.5rem;
+        padding: 0.4rem;
+        background: white;
+        border: 1px solid #d8e0e8;
+        border-radius: 0.35rem;
+      }
+      :is(.city-results-table, .q2-table, .insights-table) tbody td {
+        display: flex;
+        flex-direction: column;
+        gap: 0.15rem;
+        min-width: 0;
+        padding: 0.45rem;
+        border: 0;
+        text-align: left;
+        overflow-wrap: anywhere;
+      }
+      :is(.city-results-table, .q2-table, .insights-table) tbody td:first-child {
+        grid-column: 1 / -1;
+        color: #12355b;
+        font-weight: 700;
+      }
+      :is(.city-results-table, .q2-table, .insights-table) tbody td::before {
+        color: #52606d;
+        content: attr(data-label);
+        font-size: 0.68rem;
+        font-weight: 400;
+      }
+      :is(.city-results-table, .q2-table, .q3-table, .q4-table, .q5-table, .q6-table, .q7-table, .q8-table, .insights-table) thead {
         position: static;
         display: block;
         width: auto;
@@ -1336,19 +1374,50 @@
         clip-path: none;
         white-space: normal;
       }
-      :is(.q3-table, .q4-table, .q5-table, .q6-table, .q7-table, .q8-table) thead tr {
+      :is(.city-results-table, .q2-table, .q3-table, .q4-table, .q5-table, .q6-table, .q7-table, .q8-table, .insights-table) thead tr {
         display: flex;
         flex-wrap: wrap;
         gap: 0.35rem;
         margin-bottom: 0.5rem;
       }
-      :is(.q3-table, .q4-table, .q5-table, .q6-table, .q7-table, .q8-table) .sort-header {
+      :is(.city-results-table, .q2-table, .q3-table, .q4-table, .q5-table, .q6-table, .q7-table, .q8-table, .insights-table) .sort-header {
         display: block;
+        max-width: 100%;
         border: 1px solid #b9c6d2;
         border-radius: 0.35rem;
       }
-      :root[data-theme="dark"] :is(.q3-table, .q4-table, .q5-table, .q6-table, .q7-table, .q8-table) .sort-header {
+      :root[data-theme="dark"] :is(.city-results-table, .q2-table, .q3-table, .q4-table, .q5-table, .q6-table, .q7-table, .q8-table, .insights-table) .sort-header {
         border-color: #71889d;
+      }
+      :root[data-theme="dark"] :is(.city-results-table, .q2-table, .insights-table) tbody tr {
+        background: #1b2a39;
+        border-color: #43596e;
+      }
+      :root[data-theme="dark"] :is(.city-results-table, .q2-table, .insights-table) tbody td:first-child {
+        color: #d3e7fb;
+      }
+      :root[data-theme="dark"] :is(.city-results-table, .q2-table, .insights-table) tbody td::before {
+        color: #bdcbd8;
+      }
+    }
+    @media (max-width: 560px) {
+      :is(.bar-row, .q2-bar-row, .q3-rank-row, .q4-bar-row, .q5-bar-row,
+        .q6-bar-row, .q7-bar-row, .q8-bar-row) {
+        grid-template-columns: minmax(0, 1fr) auto;
+        gap: 0.2rem 0.5rem;
+      }
+      :is(.bar-row, .q2-bar-row, .q3-rank-row, .q4-bar-row, .q5-bar-row,
+        .q6-bar-row, .q7-bar-row, .q8-bar-row) .bar-label {
+        grid-column: 1 / -1;
+      }
+      .bar-value {
+        text-align: right;
+      }
+      :is(.q3-axis-labels, .q4-axis-labels) {
+        grid-template-columns: minmax(0, 1fr) 4rem;
+      }
+      :is(.q3-axis-labels, .q4-axis-labels) > span:first-child {
+        display: none;
       }
     }
   </style>
@@ -1363,7 +1432,7 @@
     </div>
 
     <div class="table-wrap">
-      <table>
+      <table class="city-results-table">
         <caption id="table-caption">Loading sales data…</caption>
         <thead>
           <tr>
@@ -1609,7 +1678,7 @@
       <section class="chart-card" aria-labelledby="q9-chart-title">
         <h3 id="q9-chart-title">Monthly Recorded Sales</h3>
         <p>All rows with a sale date are counted; sale price filters do not apply. On a narrow screen, scroll the chart sideways.</p>
-        <div class="q9-chart" id="q9-chart" role="region" aria-label="Monthly sales chart; scroll sideways if needed" tabindex="0">
+        <div class="q9-chart" id="q9-chart" role="region" aria-label="Monthly sales chart" tabindex="0">
           <p class="status">Loading chart…</p>
         </div>
       </section>
@@ -1637,7 +1706,7 @@
         <h3 id="q10-chart-title">Distance to Campus for Qualifying Sales</h3>
         <p id="q10-chart-subtitle">Each bar counts sales within a one-mile interval; the dashed line marks the median.</p>
         <p>On a narrow screen, scroll the chart sideways.</p>
-        <div class="q10-chart" id="q10-chart" role="region" aria-label="Distance distribution chart; scroll sideways if needed" tabindex="0">
+        <div class="q10-chart" id="q10-chart" role="region" aria-label="Distance distribution chart" tabindex="0">
           <p class="status">Loading chart…</p>
         </div>
       </section>
@@ -1653,7 +1722,7 @@
         <h3 id="insights-table-title">Athens, GA: Before and After the Price Rule</h3>
         <p>Rank compares city means, with rank 1 highest. Prices are in US dollars.</p>
         <div class="insights-table-wrap">
-          <table>
+          <table class="insights-table">
             <thead>
               <tr><th scope="col">Price scope</th><th scope="col">Sales</th><th scope="col">Mean</th><th scope="col">Median</th><th scope="col">Mean rank</th></tr>
             </thead>
@@ -2024,6 +2093,9 @@
         `;
         row.cells[2].dataset.sortValue = group.prices.length;
         row.cells[3].dataset.sortValue = group.median;
+        ["City", "State", "Sales included", "Median sale price"].forEach((label, index) => {
+          row.cells[index].dataset.label = label;
+        });
         return row;
       }));
       applyTableSort(results);
@@ -2078,6 +2150,9 @@
           medianCell.textContent = formatCurrency(group.median);
           medianCell.dataset.sortValue = group.median;
           row.append(cityCell, countCell, meanCell, medianCell);
+          ["City", "Sales", "Mean", "Median"].forEach((label, index) => {
+            row.cells[index].dataset.label = label;
+          });
           return row;
         }));
 
@@ -2155,6 +2230,7 @@
           .forEach((value, index) => {
             const cell = document.createElement("td");
             cell.textContent = value;
+            cell.dataset.label = ["Price scope", "Sales", "Mean", "Median", "Mean rank"][index];
             if (index > 0) cell.dataset.sortValue = [scope, count, average, cityMedian, rank][index];
             row.append(cell);
           });
@@ -2732,6 +2808,8 @@
       });
       window.addEventListener("resize", updateQ9Map);
 
+      const compactCharts = window.matchMedia("(max-width: 560px)");
+
       function renderQ9() {
         const selectedCity = q9CityOptions.find((city) => city.key === q9City.value);
         const selectedYear = q9Year.value;
@@ -2759,7 +2837,8 @@
 
         const svgNamespace = "http://www.w3.org/2000/svg";
         const svg = document.createElementNS(svgNamespace, "svg");
-        svg.setAttribute("viewBox", "0 0 760 390");
+        const chartWidth = compactCharts.matches ? 320 : 760;
+        svg.setAttribute("viewBox", `0 0 ${chartWidth} 390`);
         svg.setAttribute("role", "img");
         svg.setAttribute("aria-labelledby", "q9-svg-title q9-svg-description");
         const addSvgElement = (name, attributes, text) => {
@@ -2776,7 +2855,7 @@
         );
         svg.append(svgTitle, svgDescription);
 
-        const plot = { left: 68, right: 744, top: 28, bottom: 304 };
+        const plot = { left: compactCharts.matches ? 48 : 68, right: chartWidth - 16, top: 28, bottom: 304 };
         const maxCount = Math.max(...monthCounts);
         const tickStep = Math.max(1, Math.ceil(maxCount / 4));
         const axisMaximum = tickStep * 4;
@@ -2822,12 +2901,12 @@
             "stroke-width": "1.5"
           }),
           addSvgElement("text", {
-            x: 18,
-            y: (plot.top + plot.bottom) / 2,
+            x: compactCharts.matches ? plot.left : 18,
+            y: compactCharts.matches ? 16 : (plot.top + plot.bottom) / 2,
             fill: "#52606d",
             "font-size": "14",
-            "text-anchor": "middle",
-            transform: `rotate(-90 18 ${(plot.top + plot.bottom) / 2})`
+            "text-anchor": compactCharts.matches ? "start" : "middle",
+            ...(compactCharts.matches ? {} : { transform: `rotate(-90 18 ${(plot.top + plot.bottom) / 2})` })
           }, "Recorded sales"),
           addSvgElement("text", {
             x: (plot.left + plot.right) / 2,
@@ -2859,12 +2938,14 @@
           });
           circle.append(addSvgElement("title", {}, `${q9Months[index]}: ${count.toLocaleString("en-US")} sales`));
           svg.append(circle);
+          const monthX = xPosition(index);
           svg.append(addSvgElement("text", {
-            x: xPosition(index),
-            y: plot.bottom + 22,
+            x: monthX,
+            y: plot.bottom + (compactCharts.matches ? 14 : 22),
             fill: "#52606d",
             "font-size": "12",
-            "text-anchor": "middle"
+            "text-anchor": compactCharts.matches ? "end" : "middle",
+            ...(compactCharts.matches ? { transform: `rotate(-55 ${monthX} ${plot.bottom + 14})` } : {})
           }, q9MonthAbbreviations[index]));
         });
 
@@ -2933,7 +3014,8 @@
 
         const svgNamespace = "http://www.w3.org/2000/svg";
         const svg = document.createElementNS(svgNamespace, "svg");
-        svg.setAttribute("viewBox", "0 0 760 390");
+        const chartWidth = compactCharts.matches ? 320 : 760;
+        svg.setAttribute("viewBox", `0 0 ${chartWidth} 390`);
         svg.setAttribute("role", "img");
         svg.setAttribute("aria-labelledby", "q10-svg-title q10-svg-description");
         const addSvgElement = (name, attributes, text) => {
@@ -2950,7 +3032,7 @@
         );
         svg.append(title, description);
 
-        const plot = { left: 68, right: 744, top: 34, bottom: 304 };
+        const plot = { left: compactCharts.matches ? 48 : 68, right: chartWidth - 16, top: 34, bottom: 304 };
         const maximumDistance = Math.max(...distances);
         const binCount = Math.max(1, Math.floor(maximumDistance) + 1);
         const binCounts = Array(binCount).fill(0);
@@ -3004,12 +3086,12 @@
             "stroke-width": "1.5"
           }),
           addSvgElement("text", {
-            x: 18,
-            y: (plot.top + plot.bottom) / 2,
+            x: compactCharts.matches ? plot.left : 18,
+            y: compactCharts.matches ? 18 : (plot.top + plot.bottom) / 2,
             fill: "#52606d",
             "font-size": "14",
-            "text-anchor": "middle",
-            transform: `rotate(-90 18 ${(plot.top + plot.bottom) / 2})`
+            "text-anchor": compactCharts.matches ? "start" : "middle",
+            ...(compactCharts.matches ? {} : { transform: `rotate(-90 18 ${(plot.top + plot.bottom) / 2})` })
           }, "Sales"),
           addSvgElement("text", {
             x: (plot.left + plot.right) / 2,
@@ -3034,7 +3116,8 @@
           svg.append(bar);
         });
 
-        const xTicks = Array.from({ length: Math.floor(binCount / 2) + 1 }, (_, index) => index * 2);
+        const xTickStep = compactCharts.matches ? Math.max(2, Math.ceil(binCount / 5)) : 2;
+        const xTicks = Array.from({ length: Math.floor(binCount / xTickStep) + 1 }, (_, index) => index * xTickStep);
         if (xTicks[xTicks.length - 1] !== binCount) xTicks.push(binCount);
         xTicks.forEach((tick) => {
           const x = xPosition(tick);
@@ -3084,6 +3167,10 @@
       q10Budget.addEventListener("input", renderQ10);
       q10Bedrooms.addEventListener("input", renderQ10);
       renderQ10();
+      compactCharts.addEventListener("change", () => {
+        renderQ9();
+        renderQ10();
+      });
     }
 
     renderResults().catch((error) => {
