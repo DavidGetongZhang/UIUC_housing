@@ -1325,12 +1325,38 @@
       fill: #ffb678;
       stroke: #1b2a39;
     }
+    @media (max-width: 560px) {
+      :is(.q3-table, .q4-table, .q5-table, .q6-table, .q7-table, .q8-table) thead {
+        position: static;
+        display: block;
+        width: auto;
+        height: auto;
+        overflow: visible;
+        clip: auto;
+        clip-path: none;
+        white-space: normal;
+      }
+      :is(.q3-table, .q4-table, .q5-table, .q6-table, .q7-table, .q8-table) thead tr {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.35rem;
+        margin-bottom: 0.5rem;
+      }
+      :is(.q3-table, .q4-table, .q5-table, .q6-table, .q7-table, .q8-table) .sort-header {
+        display: block;
+        border: 1px solid #b9c6d2;
+        border-radius: 0.35rem;
+      }
+      :root[data-theme="dark"] :is(.q3-table, .q4-table, .q5-table, .q6-table, .q7-table, .q8-table) .sort-header {
+        border-color: #71889d;
+      }
+    }
   </style>
 </head>
 <body>
   <main>
     <h1>Website Project - College-Town Home Sales</h1>
-    <p class="intro">The table and chart compare median sale prices across all 18 cities. Select a table column heading to sort.</p>
+    <p class="intro">The table and chart compare median sale prices across all 18 cities. Select any table column heading to sort; select it again to reverse the order.</p>
     <div class="theme-control">
       <button type="button" class="theme-toggle" id="theme-toggle" aria-pressed="false">Dark mode</button>
       <span class="theme-status" id="theme-status" role="status"></span>
@@ -1778,6 +1804,78 @@
       }).format(value);
     }
 
+    const tableSortStates = new Map();
+    const tableSortTypes = {
+      "results": ["text", "text", "number", "number"],
+      "q2-results": ["text", "number", "number", "number"],
+      "q3-results": ["text", "number", "number", "number", "number", "number"],
+      "q4-results": ["text", "number", "number", "number"],
+      "q5-results": ["text", "number", "number"],
+      "q6-results": ["text", "number", "number", "number", "number"],
+      "q7-results": ["text", "number", "number"],
+      "q8-results": ["text", "number", "number"],
+      "insights-results": ["text", "number", "number", "number", "number"]
+    };
+
+    function applyTableSort(body) {
+      const state = tableSortStates.get(body);
+      if (!state || state.column === null) return;
+      const rows = [...body.rows];
+      const valueFor = (row) => {
+        const cell = row.cells[state.column];
+        if (!cell || cell.colSpan !== 1) return null;
+        if (state.types[state.column] === "text") return cell.textContent.trim();
+        const raw = cell.dataset.sortValue;
+        return raw === undefined || raw === "" ? null : Number(raw);
+      };
+      rows.sort((a, b) => {
+        const first = valueFor(a);
+        const second = valueFor(b);
+        if (first === null) return second === null ? 0 : 1;
+        if (second === null) return -1;
+        const comparison = typeof first === "number" ? first - second : first.localeCompare(second);
+        return (state.direction === "ascending" ? comparison : -comparison)
+          || a.cells[0].textContent.localeCompare(b.cells[0].textContent);
+      });
+      body.replaceChildren(...rows);
+    }
+
+    Object.entries(tableSortTypes).forEach(([id, types]) => {
+      const body = document.getElementById(id);
+      const headers = [...body.closest("table").tHead.rows[0].cells];
+      const state = { types, column: id === "results" ? 0 : null, direction: "ascending" };
+      tableSortStates.set(body, state);
+      headers.forEach((header, index) => {
+        header.classList.add("sort-header");
+        let button = header.querySelector(".sort-button");
+        if (!button) {
+          const label = header.textContent;
+          button = document.createElement("button");
+          button.type = "button";
+          button.className = "sort-button";
+          button.append(label, " ");
+          const indicator = document.createElement("span");
+          indicator.className = "sort-indicator";
+          indicator.setAttribute("aria-hidden", "true");
+          button.append(indicator);
+          header.replaceChildren(button);
+        }
+        button.addEventListener("click", () => {
+          if (state.column === index) {
+            state.direction = state.direction === "ascending" ? "descending" : "ascending";
+          } else {
+            state.column = index;
+            state.direction = "ascending";
+          }
+          headers.forEach((item, itemIndex) => {
+            if (itemIndex === state.column) item.setAttribute("aria-sort", state.direction);
+            else item.removeAttribute("aria-sort");
+          });
+          applyTableSort(body);
+        });
+      });
+    });
+
     async function renderResults() {
       const response = await fetch("data/college_town_home_sales.csv");
       if (!response.ok) throw new Error(`Could not load the sales data (${response.status}).`);
@@ -1916,46 +2014,19 @@
       const highest = cities.reduce((best, group) => group.median > best.median ? group : best, cities[0]);
       answerValue.textContent = `${highest.city}, ${highest.state} — ${formatCurrency(highest.median)}`;
 
-      const sortButtons = document.querySelectorAll(".sort-button");
-      let sortColumn = "city";
-      let sortDirection = "ascending";
-      function renderCityTable() {
-        const sortedCities = [...cities].sort((a, b) => {
-          let comparison;
-          if (sortColumn === "sales") comparison = a.prices.length - b.prices.length;
-          else if (sortColumn === "median") comparison = a.median - b.median;
-          else comparison = a[sortColumn].localeCompare(b[sortColumn]);
-          return (sortDirection === "ascending" ? comparison : -comparison)
-            || a.city.localeCompare(b.city)
-            || a.state.localeCompare(b.state);
-        });
-        results.replaceChildren(...sortedCities.map((group) => {
-          const row = document.createElement("tr");
-          row.innerHTML = `
-            <td>${group.city}</td>
-            <td>${group.state}</td>
-            <td>${group.prices.length.toLocaleString("en-US")}</td>
-            <td>${formatCurrency(group.median)}</td>
-          `;
-          return row;
-        }));
-        sortButtons.forEach((button) => {
-          if (button.dataset.sort === sortColumn) button.parentElement.setAttribute("aria-sort", sortDirection);
-          else button.parentElement.removeAttribute("aria-sort");
-        });
-      }
-      sortButtons.forEach((button) => {
-        button.addEventListener("click", () => {
-          if (sortColumn === button.dataset.sort) {
-            sortDirection = sortDirection === "ascending" ? "descending" : "ascending";
-          } else {
-            sortColumn = button.dataset.sort;
-            sortDirection = "ascending";
-          }
-          renderCityTable();
-        });
-      });
-      renderCityTable();
+      results.replaceChildren(...cities.map((group) => {
+        const row = document.createElement("tr");
+        row.innerHTML = `
+          <td>${group.city}</td>
+          <td>${group.state}</td>
+          <td>${group.prices.length.toLocaleString("en-US")}</td>
+          <td>${formatCurrency(group.median)}</td>
+        `;
+        row.cells[2].dataset.sortValue = group.prices.length;
+        row.cells[3].dataset.sortValue = group.median;
+        return row;
+      }));
+      applyTableSort(results);
       const maxMedian = Math.max(...cities.map((group) => group.median));
       const chartRows = [...cities]
         .sort((a, b) => b.median - a.median)
@@ -1999,10 +2070,13 @@
           cityCell.textContent = `${group.city}, ${group.state}`;
           const countCell = document.createElement("td");
           countCell.textContent = group.prices.length.toLocaleString("en-US");
+          countCell.dataset.sortValue = group.prices.length;
           const meanCell = document.createElement("td");
           meanCell.textContent = formatCurrency(group.mean);
+          meanCell.dataset.sortValue = group.mean;
           const medianCell = document.createElement("td");
           medianCell.textContent = formatCurrency(group.median);
+          medianCell.dataset.sortValue = group.median;
           row.append(cityCell, countCell, meanCell, medianCell);
           return row;
         }));
@@ -2078,9 +2152,10 @@
       insightsResults.replaceChildren(...insightRows.map(([scope, count, average, cityMedian, rank]) => {
         const row = document.createElement("tr");
         [scope, count.toLocaleString("en-US"), formatCurrency(average), formatCurrency(cityMedian), rank.toLocaleString("en-US")]
-          .forEach((value) => {
+          .forEach((value, index) => {
             const cell = document.createElement("td");
             cell.textContent = value;
+            if (index > 0) cell.dataset.sortValue = [scope, count, average, cityMedian, rank][index];
             row.append(cell);
           });
         return row;
@@ -2100,16 +2175,17 @@
         const row = document.createElement("tr");
         const values = [
           [`${group.city}, ${group.state}`, "City"],
-          [formatCurrency(group.mean), "All-row mean"],
-          [group.allRank.toString(), "All-row rank"],
-          [formatCurrency(group.validMean), "Valid-price mean"],
-          [group.validRank.toString(), "Valid-price rank"],
-          [`${group.rankChange > 0 ? "+" : ""}${group.rankChange}`, "Rank change"]
+          [formatCurrency(group.mean), "All-row mean", group.mean],
+          [group.allRank.toString(), "All-row rank", group.allRank],
+          [formatCurrency(group.validMean), "Valid-price mean", group.validMean],
+          [group.validRank.toString(), "Valid-price rank", group.validRank],
+          [`${group.rankChange > 0 ? "+" : ""}${group.rankChange}`, "Rank change", group.rankChange]
         ];
-        values.forEach(([value, label]) => {
+        values.forEach(([value, label, sortValue]) => {
           const cell = document.createElement("td");
           cell.textContent = value;
           cell.dataset.label = label;
+          if (sortValue !== undefined) cell.dataset.sortValue = sortValue;
           row.append(cell);
         });
         return row;
@@ -2176,14 +2252,15 @@
         const row = document.createElement("tr");
         const cells = [
           [campus.university, "Campus area"],
-          [formatCurrency(campus.median2024), "Median 2024"],
-          [formatCurrency(campus.median2025), "Median 2025"],
-          [`${campus.change.toFixed(1)}%`, "Percent change"]
+          [formatCurrency(campus.median2024), "Median 2024", campus.median2024],
+          [formatCurrency(campus.median2025), "Median 2025", campus.median2025],
+          [`${campus.change.toFixed(1)}%`, "Percent change", campus.change]
         ];
-        cells.forEach(([value, label]) => {
+        cells.forEach(([value, label, sortValue]) => {
           const cell = document.createElement("td");
           cell.textContent = value;
           cell.dataset.label = label;
+          if (sortValue !== undefined) cell.dataset.sortValue = sortValue;
           row.append(cell);
         });
         return row;
@@ -2233,13 +2310,14 @@
         const row = document.createElement("tr");
         const cells = [
           [campus.university, "Campus area"],
-          [`${campus.medianDays.toFixed(1)} days`, "Median days"],
-          [campus.sales.toLocaleString("en-US"), "Sales used"]
+          [`${campus.medianDays.toFixed(1)} days`, "Median days", campus.medianDays],
+          [campus.sales.toLocaleString("en-US"), "Sales used", campus.sales]
         ];
-        cells.forEach(([value, label]) => {
+        cells.forEach(([value, label, sortValue]) => {
           const cell = document.createElement("td");
           cell.textContent = value;
           cell.dataset.label = label;
+          if (sortValue !== undefined) cell.dataset.sortValue = sortValue;
           row.append(cell);
         });
         return row;
@@ -2288,15 +2366,16 @@
         const row = document.createElement("tr");
         const cells = [
           [campus.university, "Campus area"],
-          [campus.sales.toLocaleString("en-US"), "Sales used"],
-          [formatCurrency(campus.taxTotal), "Annual tax total"],
-          [formatCurrency(campus.saleTotal), "Sale price total"],
-          [`${campus.burden.toFixed(2)}%`, "Tax burden"]
+          [campus.sales.toLocaleString("en-US"), "Sales used", campus.sales],
+          [formatCurrency(campus.taxTotal), "Annual tax total", campus.taxTotal],
+          [formatCurrency(campus.saleTotal), "Sale price total", campus.saleTotal],
+          [`${campus.burden.toFixed(2)}%`, "Tax burden", campus.burden]
         ];
-        cells.forEach(([value, label]) => {
+        cells.forEach(([value, label, sortValue]) => {
           const cell = document.createElement("td");
           cell.textContent = value;
           cell.dataset.label = label;
+          if (sortValue !== undefined) cell.dataset.sortValue = sortValue;
           row.append(cell);
         });
         return row;
@@ -2371,17 +2450,19 @@
             const row = document.createElement("tr");
             const cells = [
               [`${city.city}, ${city.state}`, "City"],
-              [city.sales.toLocaleString("en-US"), "Sales"],
-              [city.median === null ? "No qualifying sales" : formatCurrency(city.median), "Median sale price"]
+              [city.sales.toLocaleString("en-US"), "Sales", city.sales],
+              [city.median === null ? "No qualifying sales" : formatCurrency(city.median), "Median sale price", city.median]
             ];
-            cells.forEach(([value, label]) => {
+            cells.forEach(([value, label, sortValue]) => {
               const cell = document.createElement("td");
               cell.textContent = value;
               cell.dataset.label = label;
+              if (sortValue !== undefined && sortValue !== null) cell.dataset.sortValue = sortValue;
               row.append(cell);
             });
             return row;
           }));
+        applyTableSort(q7Results);
 
         const highestMedian = withSales.length ? Math.max(...withSales.map((city) => city.median)) : 0;
         q7Chart.replaceChildren(...cityResults
@@ -2478,17 +2559,19 @@
           const row = document.createElement("tr");
           const cells = [
             [`${city.city}, ${city.state}`, "City"],
-            [city.sales.toLocaleString("en-US"), "Sales used"],
-            [city.medianDays === null ? "No qualifying sales" : `${city.medianDays.toFixed(1)} days`, "Median days on market"]
+            [city.sales.toLocaleString("en-US"), "Sales used", city.sales],
+            [city.medianDays === null ? "No qualifying sales" : `${city.medianDays.toFixed(1)} days`, "Median days on market", city.medianDays]
           ];
-          cells.forEach(([value, label]) => {
+          cells.forEach(([value, label, sortValue]) => {
             const cell = document.createElement("td");
             cell.textContent = value;
             cell.dataset.label = label;
+            if (sortValue !== undefined && sortValue !== null) cell.dataset.sortValue = sortValue;
             row.append(cell);
           });
           return row;
         }));
+        applyTableSort(q8Results);
 
         const shortestDays = withSales.length ? Math.min(...withSales.map((city) => city.medianDays)) : null;
         const longestDays = withSales.length ? Math.max(...withSales.map((city) => city.medianDays)) : 0;
@@ -2520,6 +2603,7 @@
       q8MinimumPrice.addEventListener("input", renderQ8);
       q8MaximumPrice.addEventListener("input", renderQ8);
       renderQ8();
+      [q2Results, q3Results, q4Results, q5Results, q6Results, insightsResults].forEach(applyTableSort);
 
       const q9Months = [
         "January", "February", "March", "April", "May", "June",
