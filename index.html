@@ -191,11 +191,38 @@
     }
     .sort-button:focus-visible {
       outline: 3px solid var(--color-focus);
-      outline-offset: 3px;
+      outline-offset: -3px;
     }
-    .sort-indicator::after { content: "↕"; }
-    th[aria-sort="ascending"] .sort-indicator::after { content: "↑"; }
-    th[aria-sort="descending"] .sort-indicator::after { content: "↓"; }
+    .sort-indicator {
+      display: inline-flex;
+      flex: 0 0 auto;
+      color: var(--color-axis);
+    }
+    .sort-indicator svg {
+      display: block;
+      width: 1rem;
+      height: 1rem;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+    .sort-indicator path {
+      opacity: 0.45;
+    }
+    th[aria-sort] .sort-button {
+      color: var(--color-heading);
+      background: var(--color-track);
+      box-shadow: inset 0 -3px var(--color-primary);
+    }
+    th[aria-sort] .sort-indicator {
+      color: var(--color-primary);
+    }
+    th[aria-sort="ascending"] .sort-indicator .sort-up,
+    th[aria-sort="descending"] .sort-indicator .sort-down {
+      opacity: 1;
+    }
     .chart-card {
       margin-top: var(--space-3);
       padding: var(--space-3);
@@ -1439,9 +1466,44 @@
     :root[data-theme="dark"] .q10-distance .q10-field input[type="range"] {
       background: transparent;
     }
+    :is(.q9-field select, .q10-field select) {
+      appearance: none;
+      padding-right: 2.25rem;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%2352606d' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m4 6 4 4 4-4'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 0.7rem center;
+      background-size: 1rem;
+      cursor: pointer;
+    }
+    :root[data-theme="dark"] :is(.q9-field select, .q10-field select) {
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23bdcbd8' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m4 6 4 4 4-4'/%3E%3C/svg%3E");
+    }
+    :root[data-theme] :is(.theme-toggle, .q9-map-controls button):hover:not(:disabled) {
+      background: var(--color-track);
+      border-color: var(--color-primary);
+    }
+    .sort-button:hover {
+      background: var(--color-track);
+      color: var(--color-heading);
+    }
+    :root[data-theme] :is(.q7-controls input, .q8-controls input,
+      .q9-field select, .q10-field select, .q10-field input:not([type="range"])):hover:not(:disabled) {
+      border-color: var(--color-primary);
+      background-color: var(--color-header-background);
+    }
+    .q10-distance .q10-field input[type="range"]:hover:not(:disabled) {
+      accent-color: var(--color-accent);
+      cursor: pointer;
+    }
+    .q9-map-marker:hover .q9-marker-visible {
+      stroke-width: 4px;
+    }
     :root[data-theme="dark"] :is(button, input, select):focus-visible {
       outline: 3px solid var(--color-focus);
       outline-offset: 2px;
+    }
+    :root[data-theme] .sort-button:focus-visible {
+      outline-offset: -3px;
     }
     :root[data-theme="dark"] :is(.q9-chart, .q10-chart):focus-visible {
       outline-color: var(--color-focus);
@@ -2209,6 +2271,18 @@
           button.append(indicator);
           header.replaceChildren(button);
         }
+        const indicator = button.querySelector(".sort-indicator");
+        const sortIcon = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+        sortIcon.setAttribute("viewBox", "0 0 16 16");
+        sortIcon.setAttribute("aria-hidden", "true");
+        [["sort-up", "M4 6 L8 2 L12 6"], ["sort-down", "M4 10 L8 14 L12 10"]]
+          .forEach(([name, path]) => {
+            const arrow = document.createElementNS("http://www.w3.org/2000/svg", "path");
+            arrow.setAttribute("class", name);
+            arrow.setAttribute("d", path);
+            sortIcon.append(arrow);
+          });
+        indicator.replaceChildren(sortIcon);
         button.addEventListener("click", () => {
           if (state.column === index) {
             state.direction = state.direction === "ascending" ? "descending" : "ascending";
