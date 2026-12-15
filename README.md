@@ -42,7 +42,7 @@ The dataset contains 35,442 completed sales across 18 cities. The following issu
 Other original dataset exclusions include active listings, withheld addresses, duplicate source records, and cities with fewer than 90 sales.
 Figure Definitions
 - Q1: Median sale price by city, using valid prices.
-- Q2: Mean, median, and percentage gap using all rows. Gap = (mean − median) / median × 100%.
+- Q2: Mean, median, and percentage gap using all rows. Gap = (mean − median) / median × 100%. Pie slices show shares of the sum of city gaps, not shares of sales; the legend reports the actual gaps. Hover, focus, or tap a slice for its city and gap.
 - Q3: City rankings by mean sale price, using all rows and valid-price rows separately.
 - Q4: Percentage change in median sale price from 2024 to 2025 by campus area.
 - Q5: Median Days on Market, calculated as contract date minus listing date.
